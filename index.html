@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>格罗瑞予智 GLORY YUZHI · 纺织全场景具身智能机器人与数字孪生指挥舱</title>
+  <meta name="description" content="格罗瑞予智机器人（A轮展示）——以20年纺织行业高质量数据集及全栈自研具身智能引擎，实现纺织行业全场景机器人应用。" />
+
+  <link rel="stylesheet" href="./styles/main.css?v=7" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Architectural Hairline Structural Grid -->
+  <div class="arch-grid-bg" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FLOATING TELEMETRY NAVIGATION
+       ======================================================================== -->
+  <header class="site-nav">
+    <a href="#top" class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4" width="16" height="16" rx="3" stroke="#E2E8F0" stroke-width="1.6" />
+          <rect x="8.5" y="8.5" width="7" height="7" rx="1.2" fill="#FF5A26" />
+        </svg>
+      </span>
+      <div>
+        <div class="brand-title">格罗瑞予智 · GLORY YUZHI</div>
+        <div class="brand-sub">EMBODIED AI ROBOTICS // SERIES-A</div>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#virtual-arena" class="nav-link">3D 搬运指挥舱</a>
+      <a href="#market-pain" class="nav-link">千亿市场与痛点</a>
+      <a href="#multi-form" class="nav-link">一脑多形实机</a>
+      <a href="#fullstack-tech" class="nav-link">全栈自研架构</a>
+      <a href="#commercial-moat" class="nav-link">MES壁垒与订单</a>
+      <a href="#leadership" class="nav-link">核心团队</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" id="nav-enter-arena" class="btn-primary">
+        <span>指挥搬运机器人</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================================
+         SECTION 01: HERO + INTERACTIVE 3D VIRTUAL TEXTILE HANDLING ARENA
+         ====================================================================== -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-header-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>GLORY EMBODIED ENGINE · 20年纺织数据积淀 × 全栈具身智能</span>
+            </div>
+            <h1 class="hero-headline">
+              以高质量数据集与具身引擎<br />
+              <span class="accent-line">重塑纺织全场景自主搬运</span>
+            </h1>
+          </div>
+
+          <div class="hero-meta-col">
+            <p class="hero-lead">
+              无需预埋磁条与死板点位规则，由 AI 实时感知半结构化车间、自主推理并驱动“一脑多形”机器人集群。直接在下方<strong>数字孪生纺织搬运场地</strong>点选任务、点击工位或按住机器人拖拽，即刻体验调度。
+            </p>
+            <div class="hero-kpi-strip">
+              <div class="kpi-chip">
+                <div class="kpi-chip-val">99.5%</div>
+                <div class="kpi-chip-lbl">非标定位抓取准确率</div>
+              </div>
+              <div class="kpi-chip">
+                <div class="kpi-chip-val">1,003亿</div>
+                <div class="kpi-chip-lbl">垂直行业具身市场规模</div>
+              </div>
+              <div class="kpi-chip">
+                <div class="kpi-chip-val">400+</div>
+                <div class="kpi-chip-lbl">全球纺织MES客户底座</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D VIRTUAL FACTORY COMMAND ARENA -->
+        <div id="virtual-arena" class="twin-stage-wrapper">
+          <span class="hud-corner tl"></span>
+          <span class="hud-corner tr"></span>
+          <span class="hud-corner bl"></span>
+          <span class="hud-corner br"></span>
+
+          <!-- Three.js WebGL Mount -->
+          <div id="factory-canvas-container" aria-label="3D 纺织搬运数字孪生交互场地"></div>
+
+          <!-- 3D Projected Station Pins -->
+          <div id="twin-labels-layer" class="twin-labels-layer"></div>
+
+          <!-- Live Toast Feedback -->
+          <div id="twin-toast" class="twin-toast" role="status" aria-live="polite"></div>
+
+          <!-- Top HUD: Camera Presets + Drag Mode Switch + Zoom & Fullscreen -->
+          <div class="twin-hud-top">
+            <div class="hud-pill-bar" role="group" aria-label="视角切换">
+              <button type="button" class="hud-cam-btn is-active" data-cam-preset="overview">全景鸟瞰</button>
+              <button type="button" class="hud-cam-btn" data-cam-preset="workshop">车间近景</button>
+              <button type="button" class="hud-cam-btn" data-cam-preset="chase">跟随视角</button>
+              <button type="button" class="hud-cam-btn" data-cam-preset="top">顶视调度图</button>
+            </div>
+
+            <div class="hud-pill-bar" role="group" aria-label="左键拖拽模式切换">
+              <button type="button" class="hud-cam-btn is-active" data-drag-mode="rotate" title="左键拖拽旋转 3D 场地视角">拖拽旋转</button>
+              <button type="button" class="hud-cam-btn" data-drag-mode="pan" title="左键拖拽水平移动场地位置">拖拽平移</button>
+            </div>
+
+            <div class="hud-pill-bar">
+              <button type="button" id="btn-zoom-in" class="hud-cam-btn" title="放大视角 (或双指捏合 / ⌘+滚轮)">＋</button>
+              <button type="button" id="btn-zoom-out" class="hud-cam-btn" title="缩小视角 (或双指捏合 / ⌘+滚轮)">－</button>
+              <button type="button" id="btn-toggle-sound" class="hud-cam-btn" title="开关交互音效">音效</button>
+              <button type="button" id="btn-toggle-theater" class="hud-cam-btn">全屏</button>
+            </div>
+          </div>
+
+          <!-- Left HUD: Robot Fleet Switcher + 4-Stage Embodied AI Loop -->
+          <aside class="twin-hud-left" aria-label="机器人集群状态">
+            <div class="hud-panel">
+              <div class="hud-panel-title">
+                <span>一脑多形 · 在线机组</span>
+                <span class="mono" style="color:var(--accent-primary)">3 ONLINE</span>
+              </div>
+              <div id="hud-fleet-list" class="fleet-list"></div>
+            </div>
+
+            <div class="hud-panel ai-loop-panel">
+              <div class="hud-panel-title">
+                <span>具身智能实时闭环状态</span>
+                <span class="mono">AI-DRIVEN</span>
+              </div>
+              <div class="ai-loop-steps">
+                <div class="ai-step-pill is-lit" data-ai-step="1">
+                  <span class="num">01</span>
+                  <span class="lbl">实时感知</span>
+                </div>
+                <div class="ai-step-pill" data-ai-step="2">
+                  <span class="num">02</span>
+                  <span class="lbl">逻辑推理</span>
+                </div>
+                <div class="ai-step-pill" data-ai-step="3">
+                  <span class="num">03</span>
+                  <span class="lbl">自主决策</span>
+                </div>
+                <div class="ai-step-pill" data-ai-step="4">
+                  <span class="num">04</span>
+                  <span class="lbl">独立执行</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right HUD: MES & VLA Live Telemetry -->
+          <aside class="twin-hud-right" aria-label="实时遥测与MES日志">
+            <div class="hud-panel">
+              <div class="hud-panel-title">
+                <span>车间数字孪生遥测</span>
+                <span class="mono">&lt;18ms</span>
+              </div>
+              <div class="telemetry-metrics">
+                <div class="tele-box">
+                  <div id="tele-completed" class="tele-val accent">128</div>
+                  <div class="tele-lbl">今日累计完成转运 (次)</div>
+                </div>
+                <div class="tele-box">
+                  <div id="tele-replan" class="tele-val amber">0</div>
+                  <div class="tele-lbl">动态避障重规划 (次)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-panel">
+              <div class="hud-panel-title">
+                <span>MES × VLA 调度指令流</span>
+                <span class="mono">LIVE</span>
+              </div>
+              <div id="hud-event-feed" class="event-feed"></div>
+            </div>
+          </aside>
+
+          <!-- Bottom HUD: 1-Click Preset Missions + Dynamic Obstacle Avoidance Test -->
+          <div class="twin-hud-bottom">
+            <div class="mission-dock" role="group" aria-label="一键搬运任务">
+              <span class="dock-label">一键指派任务</span>
+              <button type="button" class="mission-btn" data-mission="inbound">
+                <span class="m-tag">A1→A2</span>
+                <span>原棉卸货入库</span>
+              </button>
+              <button type="button" class="mission-btn" data-mission="sliver">
+                <span class="m-tag">B1→B2</span>
+                <span>梳棉→并条 条桶转运</span>
+              </button>
+              <button type="button" class="mission-btn" data-mission="bobbin">
+                <span class="m-tag">B4→B3</span>
+                <span>细纱纱管车配送</span>
+              </button>
+              <button type="button" class="mission-btn" data-mission="outbound">
+                <span class="m-tag">C1→C2</span>
+                <span>成品出库自动装车</span>
+              </button>
+            </div>
+
+            <div class="sim-tools-dock">
+              <button type="button" id="btn-drop-obstacle" class="tool-btn obstacle-mode" title="在机器人前方通道投放临时障碍物，测试具身智能毫秒级避障绕行">
+                <span>投放临时障碍测试避障</span>
+              </button>
+              <button type="button" id="btn-clear-obstacle" class="tool-btn" style="display:none">
+                <span>✕ 清除障碍</span>
+              </button>
+              <button type="button" id="btn-toggle-swarm" class="tool-btn swarm-active">
+                <span>● 多机协同巡航中</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- National & Provincial Awards Strip (Slide 2) -->
+        <div class="awards-strip reveal-up">
+          <div class="award-pill">
+            <span class="award-rank">全国总决赛 一等奖</span>
+            <span>2025 工信部第八届“绽放杯”5G应用征集大赛</span>
+          </div>
+          <div class="award-pill">
+            <span class="award-rank">银奖 · 产业先锋奖</span>
+            <span>2025 世界物联网博览会</span>
+          </div>
+          <div class="award-pill">
+            <span class="award-rank">一等奖</span>
+            <span>2024 科创无锡创新创业大赛</span>
+          </div>
+          <div class="award-pill">
+            <span class="award-rank">二等奖</span>
+            <span>2024 科创江苏创新创业大赛（装备制造领域）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 02: 1,003B TAM & RIGID INDUSTRY PAIN POINTS (Slides 4, 5, 6)
+         ====================================================================== -->
+    <section id="market-pain" class="page-section">
+      <div class="container">
+        <div class="reveal-up">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>01 // MARKET OPPORTUNITY &amp; ENTRY STRATEGY</span>
+          </div>
+          <h2 class="section-heading">千亿级垂直市场蓝海，智能搬运是最优切入点</h2>
+          <p class="section-sub">
+            纺织生产横跨制纤、纺纱、织布、印染与仓储出库五大长链条，物料形态非标且流转极度频繁。从行业规模与细分刚需研判，具身搬运机器人独占超七成容量，是打通全厂无人化的黄金抓手。
+          </p>
+        </div>
+
+        <div class="market-bento-grid">
+          <!-- 7-Col Interactive TAM Breakdown -->
+          <div class="spotlight-card reveal-up">
+            <div class="tam-header-row">
+              <div>
+                <div class="mono" style="font-size:0.74rem;color:var(--ink-muted);margin-bottom:0.35rem;">
+                  TEXTILE EMBODIED ROBOTICS TAM // 市场容量测算
+                </div>
+                <div id="tam-dynamic-total" class="tam-big-number">1,003<span>亿元</span></div>
+                <p id="tam-dynamic-caption" style="font-size:0.82rem;color:var(--ink-muted);margin-top:0.35rem;">
+                  覆盖纺纱、织布、印染三大核心板块的全场景市场容量
+                </p>
+              </div>
+
+              <div class="sector-filter-tabs" role="tablist" aria-label="细分行业筛选">
+                <button type="button" class="sector-tab is-active" data-sector-filter="all">全部 (1003亿)</button>
+                <button type="button" class="sector-tab" data-sector-filter="handling">搬运+码垛 (727亿)</button>
+                <button type="button" class="sector-tab" data-sector-filter="spinning">纺纱</button>
+                <button type="button" class="sector-tab" data-sector-filter="weaving">织布</button>
+                <button type="button" class="sector-tab" data-sector-filter="dyeing">印染</button>
+              </div>
+            </div>
+
+            <div class="tam-bars-list">
+              <div class="tam-bar-row is-handling" data-sector-row="spinning" data-is-handling="true">
+                <div class="tam-row-top">
+                  <strong>纺纱 · 条桶与纱管智能搬运</strong>
+                  <span class="tam-row-meta">国内 1.3亿锭 + 国外 1亿锭 · 100元/锭</span>
+                  <span class="tam-row-val">230 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:100%"></div></div>
+              </div>
+
+              <div class="tam-bar-row" data-sector-row="spinning" data-is-handling="false">
+                <div class="tam-row-top">
+                  <strong>纺纱 · 智能巡检与断头接线</strong>
+                  <span class="tam-row-meta">全球 2.3亿锭存量市场 · 100元/锭</span>
+                  <span class="tam-row-val">230 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:100%"></div></div>
+              </div>
+
+              <div class="tam-bar-row is-handling" data-sector-row="dyeing" data-is-handling="true">
+                <div class="tam-row-top">
+                  <strong>印染 · 晾晒车与布卷全流程搬运</strong>
+                  <span class="tam-row-meta">1,000 家头部印染企业 · 2,000万元/家</span>
+                  <span class="tam-row-val">200 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:87%"></div></div>
+              </div>
+
+              <div class="tam-bar-row is-handling" data-sector-row="weaving" data-is-handling="true">
+                <div class="tam-row-top">
+                  <strong>织布 · 经轴与坯布车间搬运</strong>
+                  <span class="tam-row-meta">国内 90 万台织机 · 2万元/台</span>
+                  <span class="tam-row-val">180 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:78%"></div></div>
+              </div>
+
+              <div class="tam-bar-row is-handling" data-sector-row="weaving" data-is-handling="true">
+                <div class="tam-row-top">
+                  <strong>织布 · 成品自动码垛与出入库</strong>
+                  <span class="tam-row-meta">国内 90 万台织机 · 1.3万元/台</span>
+                  <span class="tam-row-val">117 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:52%"></div></div>
+              </div>
+
+              <div class="tam-bar-row" data-sector-row="spinning" data-is-handling="false">
+                <div class="tam-row-top">
+                  <strong>纺纱 · 机台与车间智能清洁</strong>
+                  <span class="tam-row-meta">全球 2.3亿锭 · 20元/锭</span>
+                  <span class="tam-row-val">46 亿</span>
+                </div>
+                <div class="tam-progress-track"><div class="tam-progress-fill" style="width:22%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Col Four Rigid Pain Points -->
+          <div class="pain-points-stack reveal-up">
+            <div class="pain-card">
+              <span class="pain-idx">01</span>
+              <div>
+                <div class="pain-title">劳动力断层与成本飙升</div>
+                <p class="pain-desc">
+                  00后求职者仅 <strong style="color:var(--ink-primary)">0.7%</strong> 愿考虑纺织非车间岗，重体力搬运工平均年龄近 <strong style="color:#ff7d54">60岁</strong>。机器替人是抵御产能向东南亚外迁的唯一核心手段。
+                </p>
+              </div>
+            </div>
+
+            <div class="pain-card">
+              <span class="pain-idx">02</span>
+              <div>
+                <div class="pain-title">传统设备止步 65%，非标断点待补全</div>
+                <p class="pain-desc">
+                  现有自动化产线仅覆盖 60–65% 标准工序；条桶起始位置非标、人车混行、老旧平面库改造无法靠传统磁条 AGV 解决，亟需具身智能补齐断点。
+                </p>
+              </div>
+            </div>
+
+            <div class="pain-card">
+              <span class="pain-idx">03</span>
+              <div>
+                <div class="pain-title">“小单快反”倒逼极致柔性制造</div>
+                <p class="pain-desc">
+                  订单碎片化、工艺频繁切换成为常态。格罗瑞予智机器人无需重新铺设场地规则，AI 即时理解产线变更并动态调整搬运策略。
+                </p>
+              </div>
+            </div>
+
+            <div class="pain-card">
+              <span class="pain-idx">04</span>
+              <div>
+                <div class="pain-title">头部标杆验证：效率与品质显著跃迁</div>
+                <p class="pain-desc">
+                  山东魏桥智能化车间细纱断头处理从 10分钟压缩至 <strong style="color:var(--ink-primary)">&lt;1分钟（提效5倍）</strong>；无锡一棉投用智能机器人后用工大幅精简、综合生产效率提升 <strong style="color:#ff7d54">15%</strong>。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 03: "ONE BRAIN, MULTI-FORM" REAL FACTORY VIDEOS (Slides 9, 10)
+         ====================================================================== -->
+    <section id="multi-form" class="page-section">
+      <div class="container">
+        <div class="reveal-up">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>02 // ONE BRAIN, MULTI-FORM · 车间真机实拍矩阵</span>
+          </div>
+          <h2 class="section-heading">一脑多形：一套智能中枢驱动全场景机器人本体</h2>
+          <p class="section-sub">
+            通过统一的“具身智能中枢”适配立柱条桶车、潜伏双翼 AMR、Ⅲ类无人平衡重叉车与重型码垛臂，统一多场景数采与大模型训练，实现行业最低 BOM 成本与最快泛化落地。
+          </p>
+        </div>
+
+        <div class="fleet-showcase-grid reveal-up">
+          <div class="robot-selector-column" role="tablist" aria-label="真机形态切换">
+            <button type="button" class="robot-tab-card is-active" data-robot-gallery-idx="0">
+              <div class="robot-thumb-wrap">
+                <img src="./assets/images/robot-sliver-mast-clean.png" alt="立柱式具身条桶搬运机器人" loading="lazy" />
+              </div>
+              <div>
+                <div class="robot-tab-tag">YZ-C100 · 核心爆款</div>
+                <div class="robot-tab-name">立柱式具身条桶搬运机器人</div>
+                <div class="robot-tab-scene">梳棉/并条 非标条桶视觉识别与斜坡上下桶</div>
+              </div>
+            </button>
+
+            <button type="button" class="robot-tab-card" data-robot-gallery-idx="1">
+              <div class="robot-thumb-wrap">
+                <img src="./assets/images/robot-sliver-omni-clean.png" alt="四轮全向跨车间条桶转运车" loading="lazy" />
+              </div>
+              <div>
+                <div class="robot-tab-tag">YZ-S150 · 高速转运</div>
+                <div class="robot-tab-name">四轮全向跨车间条桶转运车</div>
+                <div class="robot-tab-scene">前纺至后纺跨车间长距离自主巡航</div>
+              </div>
+            </button>
+
+            <button type="button" class="robot-tab-card" data-robot-gallery-idx="2">
+              <div class="robot-thumb-wrap">
+                <img src="./assets/images/robot-wing-amr-clean.png" alt="超薄底盘双翼潜伏抱夹机器人" loading="lazy" />
+              </div>
+              <div>
+                <div class="robot-tab-tag">YZ-W200 · 人机共融</div>
+                <div class="robot-tab-name">超薄底盘双翼潜伏抱夹机器人</div>
+                <div class="robot-tab-scene">细纱/涡流纺 人车混行动态避障与柔性抱夹</div>
+              </div>
+            </button>
+
+            <button type="button" class="robot-tab-card" data-robot-gallery-idx="3">
+              <div class="robot-thumb-wrap">
+                <img src="./assets/images/robot-forklift-clean.png" alt="Ⅲ类无人平衡重叉车与重型码垛矩阵" loading="lazy" />
+              </div>
+              <div>
+                <div class="robot-tab-tag">YZ-F300 / M600 · 重载仓储</div>
+                <div class="robot-tab-name">Ⅲ类无人平衡重叉车与码垛矩阵</div>
+                <div class="robot-tab-scene">原料卸货入库、成品高速码垛与装车出库</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="robot-stage-panel">
+            <div class="video-viewport">
+              <span id="showcase-video-badge" class="video-live-badge">● 车间实拍 · 梳棉条桶视觉对位抱夹</span>
+              <video
+                id="showcase-video"
+                data-initial-src="./assets/videos/demo-1.mp4"
+                poster="./assets/images/poster-sliver-main.jpg"
+                preload="none"
+                muted
+                loop
+                playsinline
+                controls
+              ></video>
+              <div class="cad-floating-preview" title="自研工业设计结构渲染">
+                <img id="showcase-cad-img" src="./assets/images/robot-sliver-mast-clean.png" alt="机器人三维构型预览" />
+              </div>
+            </div>
+
+            <div class="robot-spec-footer">
+              <div id="showcase-specs" class="spec-pills"></div>
+              <button type="button" id="showcase-try-in-3d" class="btn-ghost" data-sim-mission="sliver">
+                <span>↑ 在上方 3D 场地中调度同款机型</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 04: FULL-STACK SELF-DEVELOPED ARCHITECTURE (Slides 11, 12)
+         ====================================================================== -->
+    <section id="fullstack-tech" class="page-section">
+      <div class="container">
+        <div class="reveal-up">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>03 // FULL-STACK SELF-DEVELOPED &amp; VLA DUAL-TRACK</span>
+          </div>
+          <h2 class="section-heading">大脑·小脑·伺服·本体全栈自研，打破黑盒拼装瓶颈</h2>
+          <p class="section-sub">
+            具身机器人商业落地的最大风险在于外购拼装带来的系统不稳与场景卡死。格罗瑞予智实现从底层伺服控制器、嵌入式板卡到具身感规控引擎的 100% 自主可控与国产化替代。
+          </p>
+        </div>
+
+        <div class="stack-layout">
+          <div class="four-layer-stack reveal-up">
+            <div class="layer-tile">
+              <div class="layer-header">
+                <span class="layer-organ">大脑 · Brain</span>
+                <span class="layer-code">VLA + FOUNDATION</span>
+              </div>
+              <ul class="layer-points">
+                <li>自研具身智能底层技术引擎</li>
+                <li>深度适配纺织非标工况的感、规、控算法模型</li>
+                <li>支持纯国产算力芯片架构无缝部署</li>
+              </ul>
+            </div>
+
+            <div class="layer-tile">
+              <div class="layer-header">
+                <span class="layer-organ">小脑 · Cerebellum</span>
+                <span class="layer-code">RTOS SYNC BOARD</span>
+              </div>
+              <ul class="layer-points">
+                <li>板卡硬件设计、嵌入式软件、生产品控完全自主</li>
+                <li>多传感器融合微秒级严格时序同步</li>
+                <li>多电机高动态协同，狭小空间动作丝滑平顺</li>
+              </ul>
+            </div>
+
+            <div class="layer-tile">
+              <div class="layer-header">
+                <span class="layer-organ">伺服 · Servo</span>
+                <span class="layer-code">BLDC CONTROLLER</span>
+              </div>
+              <ul class="layer-points">
+                <li>自研底层伺服驱动算法及大功率控制器</li>
+                <li>针对纺织重载与高频启停定义最优硬件成本</li>
+                <li>从物理最底层保障控制精度与国产化供应链安全</li>
+              </ul>
+            </div>
+
+            <div class="layer-tile">
+              <div class="layer-header">
+                <span class="layer-organ">本体 · Body</span>
+                <span class="layer-code">BESPOKE MECH</span>
+              </div>
+              <ul class="layer-points">
+                <li>机械构型自主设计生产，贴合梳棉/并条狭窄机台间距</li>
+                <li>彻底杜绝“外购底盘规控不出可行路径”的行业通病</li>
+                <li>规模量产后 BOM 成本具备压倒性竞争壁垒</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Bespoke Dark Hardware Architecture Schematic + Dual-Track VLA Slider -->
+          <div class="spotlight-card hardware-vla-card reveal-up">
+            <div class="servo-blueprint-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <div>
+                  <div class="mono" style="font-size:0.7rem;color:#8ab4ff;">SELF-DEVELOPED CONTROLLER ARCHITECTURE</div>
+                  <h3 style="font-size:1.06rem;margin-top:0.15rem;">自研嵌入式时序同步板卡与 BLDC 伺服控制器</h3>
+                </div>
+                <span class="mono" style="font-size:0.68rem;padding:0.18rem 0.5rem;border-radius:6px;background:var(--accent-primary-soft);color:#ff7d54;border:1px solid oklch(0.675 0.205 36 / 0.3);">100% 国产可控</span>
+              </div>
+
+              <!-- Crisp Custom Dark-Mode Vector Hardware Schematic -->
+              <div class="servo-svg-wrap" aria-label="自研控制器硬件拓扑图">
+                <svg viewBox="0 0 540 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Grid lines -->
+                  <path d="M0 33H540M0 66H540M0 99H540M135 0V132M270 0V132M405 0V132" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                  <!-- Block 1: Multi-Sensor Sync -->
+                  <rect x="12" y="20" width="136" height="92" rx="8" fill="#131722" stroke="rgba(255,255,255,0.14)"/>
+                  <text x="24" y="42" fill="#8AB4FF" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">SENSOR SYNC FPGA</text>
+                  <text x="24" y="61" fill="#F4F6FA" font-family="Noto Sans SC, sans-serif" font-size="11.5" font-weight="700">多传感微秒级同步</text>
+                  <text x="24" y="80" fill="#868F9F" font-family="JetBrains Mono, monospace" font-size="9">3D LiDAR · RGB-D · IMU</text>
+                  <text x="24" y="96" fill="#868F9F" font-family="JetBrains Mono, monospace" font-size="9">Jitter &lt; 50μs PTP</text>
+
+                  <!-- Bus Arrow 1 -->
+                  <path d="M148 66H196" stroke="#5B93F5" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <circle cx="172" cy="66" r="3" fill="#5B93F5"/>
+
+                  <!-- Block 2: Core RTOS MCU -->
+                  <rect x="196" y="14" width="148" height="104" rx="9" fill="#171C28" stroke="#FF5A26" stroke-width="1.3"/>
+                  <text x="210" y="36" fill="#FF7D54" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">GLORY-RTOS CORE</text>
+                  <text x="210" y="56" fill="#FFFFFF" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="700">自研小脑运动控制核</text>
+                  <text x="210" y="76" fill="#C5CBD6" font-family="JetBrains Mono, monospace" font-size="9">CAN-FD / EtherCAT 1kHz</text>
+                  <rect x="210" y="86" width="120" height="18" rx="4" fill="rgba(255,90,38,0.14)"/>
+                  <text x="218" y="98" fill="#FF8C69" font-family="JetBrains Mono, monospace" font-size="8.5">FOC 矢量闭环 ±0.5mm</text>
+
+                  <!-- Bus Arrow 2 -->
+                  <path d="M344 66H392" stroke="#FF5A26" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <circle cx="368" cy="66" r="3" fill="#FF5A26"/>
+
+                  <!-- Block 3: High-Power BLDC Servo -->
+                  <rect x="392" y="20" width="136" height="92" rx="8" fill="#131722" stroke="rgba(255,255,255,0.14)"/>
+                  <text x="404" y="42" fill="#8AB4FF" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">BLDC SERVO STAGE</text>
+                  <text x="404" y="61" fill="#F4F6FA" font-family="Noto Sans SC, sans-serif" font-size="11.5" font-weight="700">大功率伺服驱动级</text>
+                  <text x="404" y="80" fill="#868F9F" font-family="JetBrains Mono, monospace" font-size="9">48V High-Current</text>
+                  <text x="404" y="96" fill="#868F9F" font-family="JetBrains Mono, monospace" font-size="9">行走 · 升降 · 抱夹协同</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="dual-engine-slider-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <span class="mono" style="font-size:0.72rem;color:#ff7d54;">交互推演：工程兜底 × VLA 具身演进路线</span>
+                <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">拖动滑块查看</span>
+              </div>
+              <input
+                id="vla-evolution-slider"
+                class="blend-range"
+                type="range"
+                min="0"
+                max="100"
+                value="55"
+                aria-label="工程算法兜底与VLA端到端具身模型演进比例"
+              />
+              <div id="vla-phase-label" style="font-weight:700;font-size:0.94rem;color:var(--ink-primary);"></div>
+              <p id="vla-phase-desc" style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.35rem;line-height:1.58;"></p>
+              <div style="display:flex;gap:1.5rem;margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid var(--border-hairline);">
+                <div>
+                  <span style="font-size:0.72rem;color:var(--ink-muted);">商业交付可用性：</span>
+                  <strong id="vla-rel-val" class="mono" style="color:var(--ink-primary);">99.7%</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.72rem;color:var(--ink-muted);">跨场景部署泛化效率：</span>
+                  <strong id="vla-gen-val" class="mono" style="color:#ff7d54;">4.5x</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 05: 20-YEAR MES DATA MOAT & SERIES-A REVENUE (Slides 13, 14)
+         ====================================================================== -->
+    <section id="commercial-moat" class="page-section">
+      <div class="container">
+        <div class="reveal-up">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>04 // DATA MONOPOLY &amp; COMMERCIAL TRACTION</span>
+          </div>
+          <h2 class="section-heading">20年纺织 MES 数据壁垒，龙头客户订单与战投共振</h2>
+          <p class="section-sub">
+            依托格罗瑞在纺织工业 4.0 领域 20 年深耕与全球 400+ 纺织企业客户网络，天然打通车间底层机台状态与订单流转数据，构筑外部纯算法公司难以逾越的产业护城河。
+          </p>
+        </div>
+
+        <div class="commercial-grid">
+          <!-- Left: 20-Year Glory Textile MES Moat + Interactive Dark-Mode MES Console -->
+          <div class="spotlight-card reveal-up">
+            <div class="mono" style="font-size:0.72rem;color:#8ab4ff;">WUXI · NATIONAL INDUSTRIAL INTERNET CENTER</div>
+            <h3 style="font-family:var(--font-display);font-size:1.48rem;margin-top:0.35rem;">
+              深耕纺织信息化 20 年 · 独占垂直数据金矿
+            </h3>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.55rem;line-height:1.65;">
+              总部位于江苏无锡，获批工信部<strong>国家工业互联网应用创新体验中心（纺织行业）</strong>。拥有专利及软著 <strong>70件</strong>、行业荣誉 <strong>40余项</strong>、制定行业标准 <strong>3项</strong>，平台覆盖全国 <strong>25个省市</strong>。
+            </p>
+
+            <div class="mes-nine-apps" role="tablist" aria-label="格罗瑞MES九大应用模块">
+              <button type="button" class="mes-app-chip is-active" data-mes-idx="0">前纺条桶流转</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="1">计划排产管理</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="2">原棉配棉追踪</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="3">细纱断头监测</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="4">温湿度能效智控</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="5">质量全链追溯</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="6">设备维保智联</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="7">计件绩效看板</button>
+              <button type="button" class="mes-app-chip" data-mes-idx="8">智能仓储WMS</button>
+            </div>
+
+            <!-- Native Dark-Mode MES Digital Thread Widget (Replaces mismatched old screenshots!) -->
+            <div class="mes-live-console">
+              <div class="mes-console-top">
+                <span id="mes-module-title">GLORY MES 4.0 // 前纺条桶流转数字底座</span>
+                <span style="color:#ff7d54;">● 25省市 400+ 纱厂实时在线</span>
+              </div>
+              <div class="mes-console-kpis">
+                <div class="mes-mini-stat">
+                  <div id="mes-kpi-1" class="mes-mini-val">99.6%</div>
+                  <div id="mes-lbl-1" class="mes-mini-lbl">条桶RFID账实一致率</div>
+                </div>
+                <div class="mes-mini-stat">
+                  <div id="mes-kpi-2" class="mes-mini-val">1.42M</div>
+                  <div id="mes-lbl-2" class="mes-mini-lbl">日均采集非标轨迹样本</div>
+                </div>
+                <div class="mes-mini-stat">
+                  <div id="mes-kpi-3" class="mes-mini-val">&lt;1.2s</div>
+                  <div id="mes-lbl-3" class="mes-mini-lbl">满桶呼叫至派单延迟</div>
+                </div>
+              </div>
+              <div id="mes-stream-bar" class="mes-stream-bar">
+                <span>数据闭环：梳棉满桶信号 → 具身AMR自动抱夹 → 并条喂入防错校验</span>
+                <span>SYNC OK</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 2026-2028 Revenue Trajectory + Flagship Orders -->
+          <div class="spotlight-card reveal-up">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;">
+              <div>
+                <div class="mono" style="font-size:0.72rem;color:#ff7d54;">REVENUE PROJECTION &amp; PIPELINE</div>
+                <h3 style="font-family:var(--font-display);font-size:1.45rem;margin-top:0.2rem;">2026–2028 营收高速增长预测</h3>
+              </div>
+              <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">单位：人民币万元 · 标杆复购放量</span>
+            </div>
+
+            <div class="revenue-chart-bars" aria-label="2026至2028年收入预测柱状图">
+              <div class="rev-col">
+                <div class="rev-amount">2,000万</div>
+                <div class="rev-bar" style="height:28%;"></div>
+                <div class="rev-year">2026E</div>
+              </div>
+              <div class="rev-col">
+                <div class="rev-amount">6,000万</div>
+                <div class="rev-bar" style="height:58%;"></div>
+                <div class="rev-year">2027E (3x)</div>
+              </div>
+              <div class="rev-col">
+                <div class="rev-amount" style="color:#ff7d54;">12,000万</div>
+                <div class="rev-bar" style="height:100%;"></div>
+                <div class="rev-year">2028E (1.2亿)</div>
+              </div>
+            </div>
+
+            <div class="clients-list">
+              <div class="client-order-card">
+                <div class="client-top">
+                  <span class="client-name">无锡一棉（百年棉纺标杆）</span>
+                  <span class="invest-tag">拟参投本轮</span>
+                </div>
+                <p class="client-detail">首期 <strong>300万</strong>，后续 <strong>2,000–4,000万</strong>；覆盖原材入库、条桶/纱管车搬运、成品装车。</p>
+              </div>
+
+              <div class="client-order-card">
+                <div class="client-top">
+                  <span class="client-name">天虹集团（230亿上市龙头）</span>
+                  <span class="invest-tag">拟参投本轮</span>
+                </div>
+                <p class="client-detail">首期 <strong>300–400万</strong>，后续集团空间达 <strong>5,000万–2亿</strong>；条桶/纱管搬运及成品装车。</p>
+              </div>
+
+              <div class="client-order-card">
+                <div class="client-top">
+                  <span class="client-name">山东魏桥（全球纺织巨头）</span>
+                  <span class="invest-tag">拟参投本轮</span>
+                </div>
+                <p class="client-detail">首期 <strong>500万</strong>，全集团生产基地场景极度丰富，具身机器人复购体量巨大。</p>
+              </div>
+
+              <div class="client-order-card">
+                <div class="client-top">
+                  <span class="client-name">普路通 &amp; 海安印染园区</span>
+                  <span class="invest-tag delivery">首期交付中</span>
+                </div>
+                <p class="client-detail">百亿涡流纺领军普路通首期数百万条桶搬运；海安印染首期 <strong>400万</strong> 晾晒车搬运，园区后续数千万。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 06: UNIFIED STUDIO EXECUTIVE TEAM (Slide 3)
+         ====================================================================== -->
+    <section id="leadership" class="page-section">
+      <div class="container">
+        <div class="reveal-up">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>05 // WORLD-CLASS LEADERSHIP TEAM</span>
+          </div>
+          <h2 class="section-heading">商业化、具身机器人技术与产业经营齐备的顶级团队</h2>
+          <p class="section-sub">
+            汇聚清华、卡耐基梅隆（CMU）、密歇根大学机器人科学家、互联网大厂产品商业化高管与 20 年纺织工业互联网领军企业家。
+          </p>
+        </div>
+
+        <div class="team-grid reveal-up">
+          <article class="team-card">
+            <div class="team-portrait-wrap">
+              <img src="./assets/images/team-ge-color.jpg?v=6" alt="葛陈鹏 董事长" loading="lazy" />
+            </div>
+            <div class="team-body">
+              <div class="team-role">CHAIRMAN // 董事长</div>
+              <h3 class="team-name">葛陈鹏</h3>
+              <p class="team-bio">
+                工学博士，江苏格罗瑞董事长，工信部国家工业互联网应用创新体验中心（纺织行业）主任，全国信标委全权成员，深耕纺织产业信息化 20 年。
+              </p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="team-portrait-wrap">
+              <img src="./assets/images/team-guo-color.jpg?v=6" alt="郭林林 CEO" loading="lazy" />
+            </div>
+            <div class="team-body">
+              <div class="team-role">CEO // 首席执行官</div>
+              <h3 class="team-name">郭林林</h3>
+              <p class="team-bio">
+                西电软件工程学士、清华经管 MBA。技术型连续创业者（曾创业被并购），曾任百度高级产品、赶集网运营管理部负责人及多家世界500强创新顾问。
+              </p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="team-portrait-wrap">
+              <img src="./assets/images/team-luo-color.jpg?v=6" alt="罗瑞琨 首席科学家" loading="lazy" />
+            </div>
+            <div class="team-body">
+              <div class="team-role">CHIEF SCIENTIST // 首席科学家</div>
+              <h3 class="team-name">罗瑞琨</h3>
+              <p class="team-bio">
+                清华精仪学士、卡耐基梅隆机械硕士、密歇根大学机器人博士。最早参与波士顿动力 Atlas 的华人，主导美国 NSF 人机实时协作项目并获丰田应用。
+              </p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="team-portrait-wrap">
+              <img src="./assets/images/team-gao-color.jpg?v=6" alt="高梯学 制造中心总经理" loading="lazy" />
+            </div>
+            <div class="team-body">
+              <div class="team-role">VP MFG // 制造中心总经理</div>
+              <h3 class="team-name">高梯学</h3>
+              <p class="team-bio">
+                正高级工程师、江南大学硕导、江苏省工业互联网标委会委员。主导编写工信部《纺织装备互联互通与互操作》等多项国家标准。
+              </p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="team-portrait-wrap">
+              <img src="./assets/images/team-zhang-color.jpg?v=6" alt="张永焱 CFO" loading="lazy" />
+            </div>
+            <div class="team-body">
+              <div class="team-role">CFO // 首席财务官</div>
+              <h3 class="team-name">张永焱</h3>
+              <p class="team-bio">
+                26 年财务与资本运作经验，15 年以上上市公司财务管理履历及 10 年纺织信息化项目经验，主持多项企业重组、并购与上市项目。
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-motto">
+          传统纺织业的发展基因 · <span>新质生产力的新动能</span>
+        </div>
+        <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.4rem;">
+          格罗瑞予智机器人（江苏省无锡市） · A轮交互式数字孪生商业展示页
+        </p>
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center;">
+        <a href="#virtual-arena" class="btn-ghost">↑ 返回 3D 虚拟搬运场地</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/vendor/gsap.min.js"></script>
+  <script src="./assets/vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
+</body>
+</html>
