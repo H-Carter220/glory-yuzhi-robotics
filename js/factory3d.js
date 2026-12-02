@@ -890,8 +890,8 @@ export class VirtualTextileFactory {
     this.scene.fog = new THREE.FogExp2(0x0a0c10, 0.0135);
 
     const isNarrow = w < 680;
-    this.camera = new THREE.PerspectiveCamera(isNarrow ? 43 : 36, w / h, 0.5, 165);
-    this.camera.position.set(0, isNarrow ? 33.5 : 30.5, isNarrow ? 45.0 : 40.5);
+    this.camera = new THREE.PerspectiveCamera(isNarrow ? 40 : 36, w / h, 0.5, 165);
+    this.camera.position.set(0, isNarrow ? 27.5 : 30.5, isNarrow ? 36.5 : 40.5);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1282,9 +1282,10 @@ export class VirtualTextileFactory {
     this.scene.add(group);
 
     // Floating HTML spatial badge (pointer-events: none so it NEVER blocks 3D dragging!)
+    const shortMap = { A1: '卸货', A2: '原料', B1: '梳棉', B2: '并条', B3: '细纱', B4: '暂存', C1: '成品', C2: '装车' };
     const el = document.createElement('div');
     el.className = 'spatial-pin';
-    el.innerHTML = `<span class="pin-code">${def.id}</span><span>${def.name}</span>`;
+    el.innerHTML = `<span class="pin-code">${def.id}</span><span class="pin-full">${def.name}</span><span class="pin-short">${shortMap[def.id] || def.name}</span>`;
     this.labelsLayer.appendChild(el);
 
     const stationObj = {
@@ -1755,7 +1756,7 @@ export class VirtualTextileFactory {
     const isNarrow = (this.container.clientWidth || 1200) < 680;
     if (mode === 'overview') {
       this.tweenCamera(
-        { x: 0, y: isNarrow ? 33.5 : 30.5, z: isNarrow ? 45.0 : 40.5 },
+        { x: 0, y: isNarrow ? 27.5 : 30.5, z: isNarrow ? 36.5 : 40.5 },
         { x: 0, y: 0.2, z: 0.4 }
       );
     } else if (mode === 'workshop') {
@@ -2070,7 +2071,7 @@ export class VirtualTextileFactory {
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     if (!w || !h) return;
-    this.camera.fov = w < 680 ? 43 : 36;
+    this.camera.fov = w < 680 ? 40 : 36;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);

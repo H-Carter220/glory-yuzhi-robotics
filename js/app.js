@@ -1,4 +1,4 @@
-import { VirtualTextileFactory } from './factory3d.js?v=8';
+import { VirtualTextileFactory } from './factory3d.js?v=9';
 
 /* ==========================================================================
    REAL ROBOT MATRIX DATA ("一脑多形" — Slide 9 & Slide 10)
