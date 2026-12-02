@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OrbitControls } from '../assets/vendor/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ==========================================================================
    PROCEDURAL MICRO-SOUND SYNTHESIZER (Zero External Audio Dependencies)
@@ -889,8 +889,9 @@ export class VirtualTextileFactory {
     this.scene.background = new THREE.Color(0x0a0c10);
     this.scene.fog = new THREE.FogExp2(0x0a0c10, 0.0135);
 
-    this.camera = new THREE.PerspectiveCamera(36, w / h, 0.5, 160);
-    this.camera.position.set(0, 30.5, 40.5);
+    const isNarrow = w < 680;
+    this.camera = new THREE.PerspectiveCamera(isNarrow ? 43 : 36, w / h, 0.5, 165);
+    this.camera.position.set(0, isNarrow ? 33.5 : 30.5, isNarrow ? 45.0 : 40.5);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1751,8 +1752,12 @@ export class VirtualTextileFactory {
   setCameraPreset(mode) {
     this.cameraMode = mode;
     this.lastChasePos = null;
+    const isNarrow = (this.container.clientWidth || 1200) < 680;
     if (mode === 'overview') {
-      this.tweenCamera({ x: 0, y: 30.5, z: 40.5 }, { x: 0, y: 0.2, z: 0.4 });
+      this.tweenCamera(
+        { x: 0, y: isNarrow ? 33.5 : 30.5, z: isNarrow ? 45.0 : 40.5 },
+        { x: 0, y: 0.2, z: 0.4 }
+      );
     } else if (mode === 'workshop') {
       this.tweenCamera({ x: -8.5, y: 7.2, z: 9.8 }, { x: -1.0, y: 1.0, z: -2.2 });
     } else if (mode === 'top') {
@@ -2065,6 +2070,7 @@ export class VirtualTextileFactory {
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     if (!w || !h) return;
+    this.camera.fov = w < 680 ? 43 : 36;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
@@ -2109,6 +2115,11 @@ export class VirtualTextileFactory {
     this.controls.update();
     this.updateSpatialLabels();
     this.renderer.render(this.scene, this.camera);
+    if (!this._firstFrameRendered) {
+      this._firstFrameRendered = true;
+      const loader = document.getElementById('twin-loader');
+      if (loader) loader.classList.add('is-hidden');
+    }
   }
 
   updateRobots(dt, elapsed) {

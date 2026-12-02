@@ -406,6 +406,47 @@ button:focus-visible {
   border-radius: 18px;
 }
 
+.twin-viewport-core {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Instant 0ms Boot Indicator */
+.twin-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.twin-loader.is-hidden {
+  opacity: 0;
+}
+
+.twin-loader-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid oklch(1 0 0 / 0.12);
+  border-top-color: var(--accent-primary);
+  animation: twinSpin 0.8s linear infinite;
+}
+
+@keyframes twinSpin {
+  to { transform: rotate(360deg); }
+}
+
 #factory-canvas-container {
   position: absolute;
   inset: 0;
@@ -939,6 +980,8 @@ button:focus-visible {
   background: var(--accent-primary-soft);
   color: #ff7d54;
   border: 1px solid oklch(0.675 0.205 36 / 0.32);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -1784,53 +1827,403 @@ button:focus-visible {
 }
 
 @media (max-width: 768px) {
-  .nav-links {
+  /* 1. Sleek Single-Line Mobile / WeChat Navbar */
+  .site-nav {
+    top: 8px;
+    width: calc(100% - 20px);
+    padding: 0.44rem 0.65rem 0.44rem 0.72rem;
+    gap: 0.5rem;
+  }
+  .nav-links,
+  .brand-sub {
     display: none;
   }
-  .twin-stage-wrapper {
-    height: 600px;
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
   }
-  .twin-hud-left {
-    width: 208px;
-    top: 62px;
-    left: 10px;
+  .brand-title {
+    font-size: 0.86rem;
+    white-space: nowrap;
   }
-  .hud-cam-btn {
-    padding: 0.3rem 0.48rem;
-    font-size: 0.68rem;
+  .btn-primary {
+    padding: 0.4rem 0.78rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
-  .twin-toast {
-    top: auto;
-    bottom: 118px;
-    font-size: 0.72rem;
-    max-width: calc(100% - 24px);
-    white-space: normal;
+
+  /* 2. Crisp Mobile Hero & 3-Col Single-Line KPI Strip */
+  .hero-section {
+    padding-top: 72px;
+    padding-bottom: 2.2rem;
+  }
+  .eyebrow {
+    font-size: 0.63rem;
+    padding: 0.28rem 0.65rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero-headline {
+    font-size: clamp(1.62rem, 7vw, 2.15rem);
+    line-height: 1.15;
+  }
+  .hero-lead {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+  .hero-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.42rem;
+  }
+  .kpi-chip {
+    padding: 0.48rem 0.4rem;
     text-align: center;
   }
+  .kpi-chip-val {
+    font-size: 1.02rem;
+  }
+  .kpi-chip-lbl {
+    font-size: 0.63rem;
+    white-space: nowrap;
+  }
+
+  /* 3. Split-Console Mobile 3D Arena (Zero HUD Covering the 3D Factory!) */
+  .twin-stage-wrapper {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: #0c0e14;
+  }
+  .twin-stage-wrapper.is-theater {
+    inset: 8px;
+    height: auto;
+  }
+
+  /* Order 1: Swipeable Top Toolbar Above 3D Window */
+  .twin-hud-top {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    padding: 0.48rem 0.55rem;
+    gap: 0.38rem;
+    background: #0e1118;
+    border-bottom: 1px solid var(--border-hairline);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    pointer-events: auto;
+  }
+  .twin-hud-top::-webkit-scrollbar {
+    display: none;
+  }
+  .hud-pill-bar {
+    padding: 0.2rem;
+    gap: 0.18rem;
+    flex-shrink: 0;
+    box-shadow: none;
+  }
+  .hud-cam-btn {
+    padding: 0.28rem 0.52rem;
+    font-size: 0.69rem;
+  }
+
+  /* Order 2: 100% Unobstructed Panoramic 3D Viewport */
+  .twin-viewport-core {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 295px;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 50% 45%, #161b26 0%, #0a0c10 100%);
+    overflow: hidden;
+  }
+  .twin-stage-wrapper.is-theater .twin-viewport-core {
+    flex: 1;
+    min-height: 220px;
+    height: auto;
+  }
+  .hud-corner {
+    width: 10px;
+    height: 10px;
+  }
+  .hud-corner.tl { top: 8px; left: 8px; }
+  .hud-corner.tr { top: 8px; right: 8px; }
+  .hud-corner.bl { bottom: 8px; left: 8px; }
+  .hud-corner.br { bottom: 8px; right: 8px; }
+
+  .spatial-pin {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.58rem;
+    gap: 0.22rem;
+  }
+  .spatial-pin .pin-code {
+    font-size: 0.55rem;
+  }
+  .twin-toast {
+    top: 10px;
+    bottom: auto;
+    padding: 0.34rem 0.72rem;
+    font-size: 0.7rem;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Order 3: Compact 3-Column Horizontal Robot Switcher Below 3D Window */
+  .twin-hud-left {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    padding: 0.52rem 0.55rem 0;
+    background: #0c0f16;
+    border-top: 1px solid var(--border-hairline);
+    pointer-events: auto;
+  }
+  .twin-hud-left .ai-loop-panel {
+    display: none;
+  }
+  .twin-hud-left .hud-panel {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .twin-hud-left .hud-panel-title {
+    margin-bottom: 0.38rem;
+    padding: 0 0.15rem;
+    font-size: 0.64rem;
+  }
+  .fleet-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.36rem;
+  }
+  .fleet-card {
+    padding: 0.44rem 0.46rem;
+    border-radius: 9px;
+    gap: 0.16rem;
+  }
+  .fleet-id {
+    font-size: 0.66rem;
+  }
+  .fleet-badge {
+    display: none;
+  }
+  .fleet-name {
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fleet-task-line {
+    font-size: 0.6rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Order 4: Crisp 2x2 Mission Grid + 1x2 Action Bar */
   .twin-hud-bottom {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    padding: 0.48rem 0.55rem 0.6rem;
+    background: #0c0f16;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    pointer-events: auto;
+  }
+  .mission-dock {
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.38rem;
+  }
+  .dock-label {
+    display: none;
   }
   .mission-btn {
-    padding: 0.42rem 0.65rem;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.48rem 0.55rem;
+    font-size: 0.72rem;
+    border-radius: 9px;
+    gap: 0.35rem;
+  }
+  .mission-btn .m-tag {
+    font-size: 0.58rem;
+    padding: 0.06rem 0.28rem;
+    flex-shrink: 0;
+  }
+  .mission-btn span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sim-tools-dock {
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    gap: 0.38rem;
+  }
+  .tool-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0.48rem 0.45rem;
+    font-size: 0.72rem;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  /* 4. Below-the-Fold Mobile Typography & Section Polish */
+  .awards-strip {
+    margin-top: 1rem;
+    padding: 0.82rem 0.9rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.62rem;
+  }
+  .award-pill {
+    font-size: 0.76rem;
+    align-items: center;
+  }
+
+  .page-section {
+    padding: 3.2rem 0;
+  }
+  .section-heading {
+    font-size: clamp(1.5rem, 6.2vw, 1.95rem);
+  }
+  .section-sub {
+    font-size: 0.88rem;
+  }
+  .spotlight-card {
+    padding: 1.1rem;
+    border-radius: 16px;
+  }
+
+  .sector-filter-tabs {
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .sector-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .sector-tab {
+    flex-shrink: 0;
+    padding: 0.34rem 0.68rem;
+    font-size: 0.73rem;
+  }
+  .tam-row-top {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+  .tam-row-top strong {
+    font-size: 0.82rem;
+  }
+  .tam-row-meta {
+    order: 3;
+    width: 100%;
+    font-size: 0.68rem;
+  }
+
+  .robot-tab-card {
+    grid-template-columns: 64px 1fr;
+    padding: 0.78rem 0.85rem;
+    gap: 0.75rem;
+  }
+  .robot-thumb-wrap {
+    width: 64px;
+    height: 52px;
+  }
+  .robot-tab-name {
+    font-size: 0.88rem;
+  }
+  .robot-tab-scene {
     font-size: 0.72rem;
   }
+  .video-live-badge {
+    top: 8px;
+    left: 8px;
+    font-size: 0.62rem;
+    padding: 0.22rem 0.52rem;
+  }
+  .cad-floating-preview {
+    width: 84px;
+    height: 62px;
+    right: 8px;
+    bottom: 8px;
+    padding: 5px;
+    border-radius: 8px;
+  }
+  .robot-spec-footer {
+    padding: 0.95rem 1rem;
+  }
+  .robot-spec-footer .btn-ghost {
+    width: 100%;
+    justify-content: center;
+  }
+
   .four-layer-stack,
   .clients-list {
     grid-template-columns: 1fr;
   }
+  .mes-console-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .mes-stream-bar {
+    font-size: 0.64rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* 2-Column Sleek Executive Portrait Grid on WeChat / iPhone */
   .team-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem;
+  }
+  .team-body {
+    padding: 0.75rem 0.78rem 0.9rem;
+  }
+  .team-role {
+    font-size: 0.58rem;
+  }
+  .team-name {
+    font-size: 0.98rem;
+  }
+  .team-bio {
+    font-size: 0.7rem;
+    line-height: 1.48;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 350px) {
   .team-grid {
     grid-template-columns: 1fr;
-  }
-  .twin-hud-left .ai-loop-panel {
-    display: none;
   }
 }
 

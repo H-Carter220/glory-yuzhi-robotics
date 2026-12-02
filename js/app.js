@@ -1,4 +1,4 @@
-import { VirtualTextileFactory } from './factory3d.js?v=5';
+import { VirtualTextileFactory } from './factory3d.js?v=8';
 
 /* ==========================================================================
    REAL ROBOT MATRIX DATA ("一脑多形" — Slide 9 & Slide 10)
@@ -10,8 +10,8 @@ const REAL_ROBOT_SHOWCASE = [
     name: '立柱式具身条桶搬运机器人',
     scene: '梳棉机 / 并条机 半结构化非标上下桶',
     video: './assets/videos/demo-1.mp4',
-    poster: './assets/images/poster-sliver-main.jpg',
-    cad: './assets/images/robot-sliver-mast-clean.png',
+    poster: './assets/images/poster-sliver-main.webp',
+    cad: './assets/images/robot-sliver-mast-clean.webp',
     rotateVideo: false,
     badge: '● 车间实拍 · 梳棉条桶视觉对位抱夹',
     specs: ['准确率 99.5%', '无需磁条/二维码强约束', '自适应斜坡上下桶', '双弧形伺服抱夹爪'],
@@ -23,8 +23,8 @@ const REAL_ROBOT_SHOWCASE = [
     name: '四轮全向跨车间条桶转运车',
     scene: '前纺至后纺长距离跨跨度高速转运',
     video: './assets/videos/demo-3.mp4',
-    poster: './assets/images/poster-demo-2.jpg',
-    cad: './assets/images/robot-sliver-omni-clean.png',
+    poster: './assets/images/poster-demo-2.webp',
+    cad: './assets/images/robot-sliver-omni-clean.webp',
     rotateVideo: false,
     badge: '● 车间实拍 · 跨工段高速自主巡航',
     specs: ['360° 激光+视觉融合', '长链条多机协同', '窄通道原地转向', '自动对接MES生产指令'],
@@ -36,8 +36,8 @@ const REAL_ROBOT_SHOWCASE = [
     name: '超薄底盘双翼潜伏抱夹机器人',
     scene: '细纱/涡流纺 人车混行动态避障配送',
     video: './assets/videos/demo-4.mp4',
-    poster: './assets/images/poster-demo-3.jpg',
-    cad: './assets/images/robot-wing-amr-clean.png',
+    poster: './assets/images/poster-demo-3.webp',
+    cad: './assets/images/robot-wing-amr-clean.webp',
     rotateVideo: false,
     badge: '● 车间实拍 · 人机混行实时动态避障',
     specs: ['人车混行安全共融', '毫秒级动态重规划', '兼容条桶与纱管车', '自动回充24h连续作业'],
@@ -49,8 +49,8 @@ const REAL_ROBOT_SHOWCASE = [
     name: 'Ⅲ类无人平衡重叉车与重型码垛矩阵',
     scene: '原棉卸货入库 · 成品自动码垛与装车出库',
     video: './assets/videos/demo-5.mp4',
-    poster: './assets/images/poster-demo-4-upright.jpg',
-    cad: './assets/images/robot-forklift-clean.png',
+    poster: './assets/images/poster-demo-4-upright.webp',
+    cad: './assets/images/robot-forklift-clean.webp',
     rotateVideo: true,
     badge: '● 实测实拍 · 成品高速码垛与重载仓储',
     specs: ['平面老旧仓库零改造', '室内外一体化转运', '重载托盘视觉叉取', '全流程闭环入库装车'],

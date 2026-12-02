@@ -6,12 +6,19 @@
   <title>格罗瑞予智 GLORY YUZHI · 纺织全场景具身智能机器人与数字孪生指挥舱</title>
   <meta name="description" content="格罗瑞予智机器人（A轮展示）——以20年纺织行业高质量数据集及全栈自研具身智能引擎，实现纺织行业全场景机器人应用。" />
 
-  <link rel="stylesheet" href="./styles/main.css?v=7" />
+  <!-- Domestic High-Speed CDN Preconnect & Parallel ES Module Preload (Collapses 4-RTT Waterfall into 1 Burst!) -->
+  <link rel="preconnect" href="https://registry.npmmirror.com" crossorigin />
+  <link rel="stylesheet" href="./styles/main.css?v=8" />
+  <link rel="modulepreload" href="https://registry.npmmirror.com/three/0.160.0/files/build/three.module.min.js" crossorigin />
+  <link rel="modulepreload" href="https://registry.npmmirror.com/three/0.160.0/files/examples/jsm/controls/OrbitControls.js" crossorigin />
+  <link rel="modulepreload" href="./js/app.js?v=8" />
+  <link rel="modulepreload" href="./js/factory3d.js?v=8" />
 
   <script type="importmap">
     {
       "imports": {
-        "three": "./assets/vendor/three.module.min.js"
+        "three": "https://registry.npmmirror.com/three/0.160.0/files/build/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "https://registry.npmmirror.com/three/0.160.0/files/examples/jsm/controls/OrbitControls.js"
       }
     }
   </script>
@@ -78,15 +85,15 @@
             <div class="hero-kpi-strip">
               <div class="kpi-chip">
                 <div class="kpi-chip-val">99.5%</div>
-                <div class="kpi-chip-lbl">非标定位抓取准确率</div>
+                <div class="kpi-chip-lbl">非标定位准确率</div>
               </div>
               <div class="kpi-chip">
                 <div class="kpi-chip-val">1,003亿</div>
-                <div class="kpi-chip-lbl">垂直行业具身市场规模</div>
+                <div class="kpi-chip-lbl">垂直行业市场规模</div>
               </div>
               <div class="kpi-chip">
                 <div class="kpi-chip-val">400+</div>
-                <div class="kpi-chip-lbl">全球纺织MES客户底座</div>
+                <div class="kpi-chip-lbl">全球纺织MES客户</div>
               </div>
             </div>
           </div>
@@ -94,20 +101,6 @@
 
         <!-- 3D VIRTUAL FACTORY COMMAND ARENA -->
         <div id="virtual-arena" class="twin-stage-wrapper">
-          <span class="hud-corner tl"></span>
-          <span class="hud-corner tr"></span>
-          <span class="hud-corner bl"></span>
-          <span class="hud-corner br"></span>
-
-          <!-- Three.js WebGL Mount -->
-          <div id="factory-canvas-container" aria-label="3D 纺织搬运数字孪生交互场地"></div>
-
-          <!-- 3D Projected Station Pins -->
-          <div id="twin-labels-layer" class="twin-labels-layer"></div>
-
-          <!-- Live Toast Feedback -->
-          <div id="twin-toast" class="twin-toast" role="status" aria-live="polite"></div>
-
           <!-- Top HUD: Camera Presets + Drag Mode Switch + Zoom & Fullscreen -->
           <div class="twin-hud-top">
             <div class="hud-pill-bar" role="group" aria-label="视角切换">
@@ -128,6 +121,29 @@
               <button type="button" id="btn-toggle-sound" class="hud-cam-btn" title="开关交互音效">音效</button>
               <button type="button" id="btn-toggle-theater" class="hud-cam-btn">全屏</button>
             </div>
+          </div>
+
+          <!-- Core 3D Viewport Window (Fullbleed on Desktop; Pure Unobstructed 3D Window on Mobile!) -->
+          <div class="twin-viewport-core">
+            <span class="hud-corner tl"></span>
+            <span class="hud-corner tr"></span>
+            <span class="hud-corner bl"></span>
+            <span class="hud-corner br"></span>
+
+            <!-- Instant Zero-Latency Boot Indicator -->
+            <div id="twin-loader" class="twin-loader" aria-hidden="true">
+              <span class="twin-loader-ring"></span>
+              <span class="mono">INITIALIZING 3D DIGITAL TWIN...</span>
+            </div>
+
+            <!-- Three.js WebGL Mount -->
+            <div id="factory-canvas-container" aria-label="3D 纺织搬运数字孪生交互场地"></div>
+
+            <!-- 3D Projected Station Pins -->
+            <div id="twin-labels-layer" class="twin-labels-layer"></div>
+
+            <!-- Live Toast Feedback -->
+            <div id="twin-toast" class="twin-toast" role="status" aria-live="polite"></div>
           </div>
 
           <!-- Left HUD: Robot Fleet Switcher + 4-Stage Embodied AI Loop -->
@@ -414,7 +430,7 @@
           <div class="robot-selector-column" role="tablist" aria-label="真机形态切换">
             <button type="button" class="robot-tab-card is-active" data-robot-gallery-idx="0">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-sliver-mast-clean.png" alt="立柱式具身条桶搬运机器人" loading="lazy" />
+                <img src="./assets/images/robot-sliver-mast-clean.webp" alt="立柱式具身条桶搬运机器人" loading="lazy" decoding="async" />
               </div>
               <div>
                 <div class="robot-tab-tag">YZ-C100 · 核心爆款</div>
@@ -425,7 +441,7 @@
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="1">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-sliver-omni-clean.png" alt="四轮全向跨车间条桶转运车" loading="lazy" />
+                <img src="./assets/images/robot-sliver-omni-clean.webp" alt="四轮全向跨车间条桶转运车" loading="lazy" decoding="async" />
               </div>
               <div>
                 <div class="robot-tab-tag">YZ-S150 · 高速转运</div>
@@ -436,7 +452,7 @@
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="2">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-wing-amr-clean.png" alt="超薄底盘双翼潜伏抱夹机器人" loading="lazy" />
+                <img src="./assets/images/robot-wing-amr-clean.webp" alt="超薄底盘双翼潜伏抱夹机器人" loading="lazy" decoding="async" />
               </div>
               <div>
                 <div class="robot-tab-tag">YZ-W200 · 人机共融</div>
@@ -447,7 +463,7 @@
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="3">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-forklift-clean.png" alt="Ⅲ类无人平衡重叉车与重型码垛矩阵" loading="lazy" />
+                <img src="./assets/images/robot-forklift-clean.webp" alt="Ⅲ类无人平衡重叉车与重型码垛矩阵" loading="lazy" decoding="async" />
               </div>
               <div>
                 <div class="robot-tab-tag">YZ-F300 / M600 · 重载仓储</div>
@@ -463,7 +479,7 @@
               <video
                 id="showcase-video"
                 data-initial-src="./assets/videos/demo-1.mp4"
-                poster="./assets/images/poster-sliver-main.jpg"
+                poster="./assets/images/poster-sliver-main.webp"
                 preload="none"
                 muted
                 loop
@@ -471,7 +487,7 @@
                 controls
               ></video>
               <div class="cad-floating-preview" title="自研工业设计结构渲染">
-                <img id="showcase-cad-img" src="./assets/images/robot-sliver-mast-clean.png" alt="机器人三维构型预览" />
+                <img id="showcase-cad-img" src="./assets/images/robot-sliver-mast-clean.webp" alt="机器人三维构型预览" decoding="async" />
               </div>
             </div>
 
@@ -785,7 +801,7 @@
         <div class="team-grid reveal-up">
           <article class="team-card">
             <div class="team-portrait-wrap">
-              <img src="./assets/images/team-ge-color.jpg?v=6" alt="葛陈鹏 董事长" loading="lazy" />
+              <img src="./assets/images/team-ge-color.webp?v=8" alt="葛陈鹏 董事长" loading="lazy" decoding="async" />
             </div>
             <div class="team-body">
               <div class="team-role">CHAIRMAN // 董事长</div>
@@ -798,7 +814,7 @@
 
           <article class="team-card">
             <div class="team-portrait-wrap">
-              <img src="./assets/images/team-guo-color.jpg?v=6" alt="郭林林 CEO" loading="lazy" />
+              <img src="./assets/images/team-guo-color.webp?v=8" alt="郭林林 CEO" loading="lazy" decoding="async" />
             </div>
             <div class="team-body">
               <div class="team-role">CEO // 首席执行官</div>
@@ -811,7 +827,7 @@
 
           <article class="team-card">
             <div class="team-portrait-wrap">
-              <img src="./assets/images/team-luo-color.jpg?v=6" alt="罗瑞琨 首席科学家" loading="lazy" />
+              <img src="./assets/images/team-luo-color.webp?v=8" alt="罗瑞琨 首席科学家" loading="lazy" decoding="async" />
             </div>
             <div class="team-body">
               <div class="team-role">CHIEF SCIENTIST // 首席科学家</div>
@@ -824,7 +840,7 @@
 
           <article class="team-card">
             <div class="team-portrait-wrap">
-              <img src="./assets/images/team-gao-color.jpg?v=6" alt="高梯学 制造中心总经理" loading="lazy" />
+              <img src="./assets/images/team-gao-color.webp?v=8" alt="高梯学 制造中心总经理" loading="lazy" decoding="async" />
             </div>
             <div class="team-body">
               <div class="team-role">VP MFG // 制造中心总经理</div>
@@ -837,7 +853,7 @@
 
           <article class="team-card">
             <div class="team-portrait-wrap">
-              <img src="./assets/images/team-zhang-color.jpg?v=6" alt="张永焱 CFO" loading="lazy" />
+              <img src="./assets/images/team-zhang-color.webp?v=8" alt="张永焱 CFO" loading="lazy" decoding="async" />
             </div>
             <div class="team-body">
               <div class="team-role">CFO // 首席财务官</div>
@@ -868,8 +884,8 @@
     </div>
   </footer>
 
-  <script src="./assets/vendor/gsap.min.js"></script>
-  <script src="./assets/vendor/ScrollTrigger.min.js"></script>
-  <script type="module" src="./js/app.js?v=7"></script>
+  <script defer src="https://registry.npmmirror.com/gsap/3.12.5/files/dist/gsap.min.js" onerror="this.src='./assets/vendor/gsap.min.js'"></script>
+  <script defer src="https://registry.npmmirror.com/gsap/3.12.5/files/dist/ScrollTrigger.min.js" onerror="this.src='./assets/vendor/ScrollTrigger.min.js'"></script>
+  <script type="module" src="./js/app.js?v=8"></script>
 </body>
 </html>
