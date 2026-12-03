@@ -1210,13 +1210,121 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   SECTION 03: "ONE BRAIN, MULTI-FORM" REAL ROBOTS & FACTORY VIDEOS
+   SECTION 03: "ONE BRAIN, MULTI-FORM" 3 CORE ROBOTS & FACTORY VIDEOS
    ========================================================================== */
+.core-robots-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.3rem;
+}
+
+.core-robot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.45rem 1.5rem;
+}
+
+.core-robot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.core-robot-num {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  letter-spacing: 0.05em;
+}
+
+.core-robot-subtag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.16rem 0.52rem;
+  border-radius: 99px;
+  background: var(--accent-steel-soft);
+  color: #93bbfd;
+  border: 1px solid oklch(0.695 0.135 252 / 0.32);
+}
+
+.core-robot-title {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  margin-top: -0.25rem;
+}
+
+.core-spec-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding-top: 0.78rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.core-spec-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ff8258;
+  letter-spacing: 0.06em;
+}
+
+.core-spec-scene {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.64;
+}
+
+.core-ops-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+  line-height: 1.58;
+}
+
+.core-ops-list li {
+  position: relative;
+  padding-left: 0.82rem;
+}
+
+.core-ops-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.56em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-steel);
+}
+
+.core-ops-list strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.core-sim-trigger {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
 .fleet-showcase-grid {
   display: grid;
   grid-template-columns: 5fr 7fr;
   gap: 1.5rem;
-  margin-top: 2.4rem;
+  margin-top: 1.6rem;
   align-items: stretch;
 }
 
@@ -1817,6 +1925,7 @@ button:focus-visible {
 @media (max-width: 1120px) {
   .hero-header-grid,
   .market-bento-grid,
+  .core-robots-matrix,
   .fleet-showcase-grid,
   .stack-layout,
   .commercial-grid {

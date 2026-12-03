@@ -1,60 +1,60 @@
-import { VirtualTextileFactory } from './factory3d.js?v=9';
+import { VirtualTextileFactory } from './factory3d.js?v=10';
 
 /* ==========================================================================
-   REAL ROBOT MATRIX DATA ("一脑多形" — Slide 9 & Slide 10)
+   REAL ROBOT MATRIX DATA ("一脑多形" — 三大核心机型 + 仓储扩展)
    ========================================================================== */
 const REAL_ROBOT_SHOWCASE = [
   {
-    key: 'sliver-mast',
-    code: 'YZ-C100 // SLIVER EMBODIED AMR',
-    name: '立柱式具身条桶搬运机器人',
-    scene: '梳棉机 / 并条机 半结构化非标上下桶',
+    key: 'clamp-sliver',
+    code: '01 // 抱夹式·梳棉条桶',
+    name: '抱桶智行机器人',
+    scene: '梳棉机落桶位、条桶暂存区与并条机喂入位连续流转',
     video: './assets/videos/demo-1.mp4',
     poster: './assets/images/poster-sliver-main.webp',
     cad: './assets/images/robot-sliver-mast-clean.webp',
     rotateVideo: false,
-    badge: '● 车间实拍 · 梳棉条桶视觉对位抱夹',
-    specs: ['准确率 99.5%', '无需磁条/二维码强约束', '自适应斜坡上下桶', '双弧形伺服抱夹爪'],
-    simMission: 'sliver',
+    badge: '● 车间实拍 · 抱桶智行机器人视觉+力控环抱离地转运',
+    specs: ['视觉+力觉姿态识别', '环抱离地不拖拽棉条', '满桶送并条·空桶回梳棉', 'MES联动循环作业'],
+    simMission: 'carding',
   },
   {
-    key: 'sliver-aisle',
-    code: 'YZ-S150 // OMNI SLIVER RUNNER',
-    name: '四轮全向跨车间条桶转运车',
-    scene: '前纺至后纺长距离跨跨度高速转运',
+    key: 'dorsal-carrier',
+    code: '02 // 背负式·涡流纺/气流纺/粗纱机条桶',
+    name: '背桶智运机器人',
+    scene: '涡流纺、气流纺、粗纱机工段与缓存区跨工段运输',
     video: './assets/videos/demo-3.mp4',
     poster: './assets/images/poster-demo-2.webp',
     cad: './assets/images/robot-sliver-omni-clean.webp',
     rotateVideo: false,
-    badge: '● 车间实拍 · 跨工段高速自主巡航',
-    specs: ['360° 激光+视觉融合', '长链条多机协同', '窄通道原地转向', '自动对接MES生产指令'],
-    simMission: 'sliver',
+    badge: '● 车间实拍 · 背桶智运机器人跨工序自主行驶',
+    specs: ['跨工序长距离自主通行', '平台托举无需侧向抱夹', '支持单只或多只重载背负', '自动回充连续流转'],
+    simMission: 'roving',
   },
   {
-    key: 'wing-amr',
-    code: 'YZ-W200 // DUAL-WING CO-WORKING AMR',
-    name: '超薄底盘双翼潜伏抱夹机器人',
-    scene: '细纱/涡流纺 人车混行动态避障配送',
+    key: 'bobbin-shuttle',
+    code: '03 // 环锭细纱机、自动络筒机·管纱搬运',
+    name: '管纱智送机器人',
+    scene: '细纱机落纱位、络筒机喂纱位与空管回收区双向流转',
     video: './assets/videos/demo-4.mp4',
     poster: './assets/images/poster-demo-3.webp',
     cad: './assets/images/robot-wing-amr-clean.webp',
     rotateVideo: false,
-    badge: '● 车间实拍 · 人机混行实时动态避障',
-    specs: ['人车混行安全共融', '毫秒级动态重规划', '兼容条桶与纱管车', '自动回充24h连续作业'],
+    badge: '● 车间实拍 · 动态避障与生产节拍协同运行',
+    specs: ['智能识别管纱与空管数量', '末端轻柔取放零伤纱', '满管送喂+空管同步回送', '细纱与络筒信号联动'],
     simMission: 'bobbin',
   },
   {
     key: 'forklift-arm',
-    code: 'YZ-F300 & M600 // HEAVY PALLETIZING',
-    name: 'Ⅲ类无人平衡重叉车与重型码垛矩阵',
-    scene: '原棉卸货入库 · 成品自动码垛与装车出库',
+    code: '04 // 同源具身大脑扩展矩阵',
+    name: '智能仓储与自动码垛矩阵',
+    scene: '原棉卸货入库 · 成品高速码垛与装车出库延伸',
     video: './assets/videos/demo-5.mp4',
     poster: './assets/images/poster-demo-4-upright.webp',
     cad: './assets/images/robot-forklift-clean.webp',
     rotateVideo: true,
-    badge: '● 实测实拍 · 成品高速码垛与重载仓储',
-    specs: ['平面老旧仓库零改造', '室内外一体化转运', '重载托盘视觉叉取', '全流程闭环入库装车'],
-    simMission: 'outbound',
+    badge: '● 实测实拍 · 成品高速码垛与重载仓储延伸',
+    specs: ['平面老旧仓库零改造', '同源具身感知规控引擎', '重载托盘视觉识别', '全厂物流一体化打通'],
+    simMission: 'vortex',
   },
 ];
 
@@ -265,7 +265,7 @@ function initRealRobotGallery() {
 
   if (trySimBtn) {
     trySimBtn.addEventListener('click', () => {
-      const m = trySimBtn.dataset.simMission || 'sliver';
+      const m = trySimBtn.dataset.simMission || 'carding';
       const arena = document.getElementById('virtual-arena');
       if (arena) arena.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (window.__gloryFactory) {
@@ -273,6 +273,17 @@ function initRealRobotGallery() {
       }
     });
   }
+
+  document.querySelectorAll('.core-sim-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.simMission || 'carding';
+      const arena = document.getElementById('virtual-arena');
+      if (arena) arena.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.__gloryFactory) {
+        setTimeout(() => window.__gloryFactory.runPresetMission(m), 420);
+      }
+    });
+  });
 
   // Lazy-load heavy workshop video only when user scrolls near #multi-form (saves 100% first-screen cross-border bandwidth!)
   const multiFormSec = document.getElementById('multi-form');
@@ -442,21 +453,22 @@ function initDigitalTwinArena() {
 
     if (fleetListEl) {
       fleetListEl.innerHTML = state.robots
-        .map((r) => {
+        .map((r, idx) => {
           const selectedCls = r.id === state.selectedRobotId ? ' is-selected' : '';
           const stateLabel =
             r.state === 'MOVING'
               ? '行驶中'
               : r.state === 'CLAMPING'
-              ? '视觉抱夹'
+              ? '装载中'
               : r.state === 'UNLOADING'
-              ? '精准落位'
-              : '感知待命';
+              ? '精准对接'
+              : '待命候单';
           const badgeCls = r.state === 'IDLE' ? '' : ' busy';
+          const shortRole = idx === 0 ? '01 · 抱夹式' : idx === 1 ? '02 · 背负式' : '03 · 管纱搬运';
           return `
             <button type="button" class="fleet-card${selectedCls}" data-select-robot="${r.id}">
               <div class="fleet-card-top">
-                <span class="fleet-id">${r.id}</span>
+                <span class="fleet-id">${shortRole}</span>
                 <span class="fleet-badge${badgeCls}">${stateLabel} · ${r.battery}%</span>
               </div>
               <div class="fleet-name">${r.name}</div>
@@ -485,13 +497,12 @@ function initDigitalTwinArena() {
   });
   window.__gloryFactory = factory;
 
-  appendLog({ time: 'SYS', text: '格罗瑞予智具身智能调度引擎 v2.5 已连接无锡数字孪生示范车间', isWarn: false });
-  appendLog({ time: 'MES', text: '支持按住机器人直接拖向目标工位，或拖拽场地自由旋转/平移视角', isWarn: false });
+  appendLog({ time: 'SYS', text: '三大主力机组已就位：抱桶智行 · 背桶智运 · 管纱智送', isWarn: false });
+  appendLog({ time: 'MES', text: '梳棉机落桶位实时监测中，满桶(100%)将自动呼叫抱桶智行机器人搬运', isWarn: false });
 
   document.querySelectorAll('[data-mission]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const m = btn.dataset.mission;
-      factory.swarmAuto = false;
       factory.runPresetMission(m);
       document.querySelectorAll('[data-mission]').forEach((b) => b.classList.remove('is-running'));
       btn.classList.add('is-running');

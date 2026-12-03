@@ -22,7 +22,7 @@ class TactileAudio {
     return this.ctx;
   }
 
-  playTone(freq = 680, duration = 0.08, type = 'sine', gainVal = 0.035, slideTo = null) {
+  playTone(freq = 680, duration = 0.08, type = 'sine', gainVal = 0.032, slideTo = null) {
     const ctx = this.ensure();
     if (!ctx) return;
     try {
@@ -43,24 +43,25 @@ class TactileAudio {
   }
 
   dispatch() {
-    this.playTone(540, 0.09, 'triangle', 0.04, 880);
+    this.playTone(540, 0.09, 'triangle', 0.036, 860);
   }
 
   clamp() {
-    this.playTone(240, 0.12, 'sawtooth', 0.025, 360);
+    this.playTone(250, 0.11, 'sawtooth', 0.022, 370);
   }
 
   alert() {
-    this.playTone(460, 0.14, 'square', 0.028, 310);
+    this.playTone(480, 0.13, 'square', 0.024, 320);
   }
 
   complete() {
-    this.playTone(660, 0.1, 'sine', 0.035, 990);
+    this.playTone(660, 0.1, 'sine', 0.032, 980);
   }
 }
 
 /* ==========================================================================
-   2D GRID A* PATHFINDING FOR DYNAMIC OBSTACLE AVOIDANCE
+   2D GRID A* PATHFINDING FOR INVISIBLE DYNAMIC OBSTACLE AVOIDANCE
+   (Strictly zero floor trajectory lines rendered — invisible AI navigation)
    ========================================================================== */
 class FactoryNavigator {
   constructor() {
@@ -68,14 +69,14 @@ class FactoryNavigator {
     this.maxX = 17.6;
     this.minZ = -10.4;
     this.maxZ = 10.4;
-    this.cellSize = 0.8;
+    this.cellSize = 0.65;
     this.cols = Math.round((this.maxX - this.minX) / this.cellSize);
     this.rows = Math.round((this.maxZ - this.minZ) / this.cellSize);
     this.staticRects = [];
     this.dynamicObstacles = []; // { id, x, z, radius, mesh }
   }
 
-  addStaticBox(cx, cz, w, d, pad = 0.65) {
+  addStaticBox(cx, cz, w, d, pad = 0.52) {
     this.staticRects.push({
       minX: cx - w / 2 - pad,
       maxX: cx + w / 2 + pad,
@@ -98,7 +99,7 @@ class FactoryNavigator {
   }
 
   isWalkableWorld(x, z, ignoreDynamic = false) {
-    if (x < this.minX + 0.5 || x > this.maxX - 0.5 || z < this.minZ + 0.5 || z > this.maxZ - 0.5) {
+    if (x < this.minX + 0.45 || x > this.maxX - 0.45 || z < this.minZ + 0.45 || z > this.maxZ - 0.45) {
       return false;
     }
     for (const b of this.staticRects) {
@@ -108,7 +109,7 @@ class FactoryNavigator {
       for (const ob of this.dynamicObstacles) {
         const dx = x - ob.x;
         const dz = z - ob.z;
-        if (dx * dx + dz * dz < (ob.radius + 0.85) * (ob.radius + 0.85)) return false;
+        if (dx * dx + dz * dz < (ob.radius + 0.82) * (ob.radius + 0.82)) return false;
       }
     }
     return true;
@@ -122,7 +123,7 @@ class FactoryNavigator {
 
   findNearestFreeCell(startC, startR) {
     if (!this.isCellBlocked(startC, startR)) return { c: startC, r: startR };
-    for (let rad = 1; rad <= 8; rad++) {
+    for (let rad = 1; rad <= 9; rad++) {
       for (let dc = -rad; dc <= rad; dc++) {
         for (let dr = -rad; dr <= rad; dr++) {
           const nc = startC + dc;
@@ -176,7 +177,6 @@ class FactoryNavigator {
         const nc = curr.c + dc;
         const nr = curr.r + dr;
         if (this.isCellBlocked(nc, nr)) continue;
-        // Prevent corner cutting on diagonals
         if (dc !== 0 && dr !== 0) {
           if (this.isCellBlocked(curr.c + dc, curr.r) || this.isCellBlocked(curr.c, curr.r + dr)) {
             continue;
@@ -199,23 +199,22 @@ class FactoryNavigator {
     let cur = bestNode;
     while (cur) {
       const wp = this.toWorld(cur.c, cur.r);
-      rawPts.unshift(new THREE.Vector3(wp.x, 0.04, wp.z));
+      rawPts.unshift(new THREE.Vector3(wp.x, 0.02, wp.z));
       cur = cameFrom.get(key(cur.c, cur.r));
     }
 
     if (rawPts.length === 0) {
-      return [new THREE.Vector3(sx, 0.04, sz), new THREE.Vector3(tx, 0.04, tz)];
+      return [new THREE.Vector3(sx, 0.02, sz), new THREE.Vector3(tx, 0.02, tz)];
     }
 
-    rawPts[0].set(sx, 0.04, sz);
+    rawPts[0].set(sx, 0.02, sz);
     const endFree = this.toWorld(bestNode.c, bestNode.r);
     if (bestNode.c === tRaw.c && bestNode.r === tRaw.r) {
-      rawPts[rawPts.length - 1].set(tx, 0.04, tz);
+      rawPts[rawPts.length - 1].set(tx, 0.02, tz);
     } else {
-      rawPts[rawPts.length - 1].set(endFree.x, 0.04, endFree.z);
+      rawPts[rawPts.length - 1].set(endFree.x, 0.02, endFree.z);
     }
 
-    // String-pulling line-of-sight simplification for clean industrial spline trajectories
     const simplified = [rawPts[0]];
     let anchor = 0;
     while (anchor < rawPts.length - 1) {
@@ -238,7 +237,7 @@ class FactoryNavigator {
 
   hasLineOfSight(a, b) {
     const dist = a.distanceTo(b);
-    const steps = Math.max(2, Math.ceil(dist / 0.35));
+    const steps = Math.max(2, Math.ceil(dist / 0.32));
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
       const x = a.x + (b.x - a.x) * t;
@@ -252,14 +251,14 @@ class FactoryNavigator {
     for (const p of curvePoints) {
       const dx = p.x - ob.x;
       const dz = p.z - ob.z;
-      if (dx * dx + dz * dz < (ob.radius + 0.9) * (ob.radius + 0.9)) return true;
+      if (dx * dx + dz * dz < (ob.radius + 0.88) * (ob.radius + 0.88)) return true;
     }
     return false;
   }
 }
 
 /* ==========================================================================
-   PROCEDURAL TEXTURES (Epoxy Workshop Floor + Sliver Can QR Tag)
+   PROCEDURAL TEXTURES (Clean Epoxy Mill Floor — ZERO Running Track Lines!)
    ========================================================================== */
 function createFactoryFloorTexture() {
   const canvas = document.createElement('canvas');
@@ -267,16 +266,16 @@ function createFactoryFloorTexture() {
   canvas.height = 1280;
   const ctx = canvas.getContext('2d');
 
-  // Deep industrial epoxy slate base
-  const grad = ctx.createRadialGradient(1024, 640, 120, 1024, 640, 1180);
-  grad.addColorStop(0, '#181c26');
-  grad.addColorStop(0.65, '#11141c');
-  grad.addColorStop(1, '#0a0c10');
+  // Industrial matte epoxy concrete floor
+  const grad = ctx.createRadialGradient(1024, 640, 140, 1024, 640, 1200);
+  grad.addColorStop(0, '#191e28');
+  grad.addColorStop(0.68, '#12161f');
+  grad.addColorStop(1, '#0a0c11');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Subtle tile expansion joints
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.042)';
+  // Concrete expansion joints (subtle architectural grid, NO AMR track lines)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.036)';
   ctx.lineWidth = 2;
   const step = 64;
   for (let x = 0; x <= canvas.width; x += step) {
@@ -292,57 +291,37 @@ function createFactoryFloorTexture() {
     ctx.stroke();
   }
 
-  // World (-19..+19, -12..+12) -> Canvas helper
   const wx = (x) => ((x + 19) / 38) * canvas.width;
   const wz = (z) => ((z + 12) / 24) * canvas.height;
 
-  // Main central safety corridor yellow lines (z = -2.4 and z = +2.4)
-  ctx.strokeStyle = 'rgba(245, 178, 39, 0.65)';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(wx(-16.5), wz(-2.45));
-  ctx.lineTo(wx(15.5), wz(-2.45));
-  ctx.moveTo(wx(-16.5), wz(2.45));
-  ctx.lineTo(wx(15.5), wz(2.45));
-  ctx.stroke();
-
-  // Center dashed AMR guide line
-  ctx.save();
-  ctx.strokeStyle = 'rgba(91, 147, 245, 0.28)';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([18, 18]);
-  ctx.beginPath();
-  ctx.moveTo(wx(-15.5), wz(0));
-  ctx.lineTo(wx(14.5), wz(0));
-  ctx.stroke();
-  ctx.restore();
-
-  // Pedestrian / Human-Robot Co-working Zebra Crossing at x = -1.6
-  ctx.fillStyle = 'rgba(245, 178, 39, 0.24)';
-  for (let z = -2.1; z <= 2.0; z += 0.55) {
-    ctx.fillRect(wx(-2.1), wz(z), wx(-1.1) - wx(-2.1), 14);
-  }
-
-  // Zone Boxes & Stencil Labels
-  const drawZoneOutline = (x1, z1, x2, z2, label, sub) => {
+  // Authentic equipment bay markings & subtle process section stencils ONLY
+  // (Zero running lines or AMR trajectory lines on the aisle floor!)
+  const drawProcessZone = (x1, z1, x2, z2, code, title) => {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([14, 10]);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+    ctx.fillRect(wx(x1), wz(z1), wx(x2) - wx(x1), wz(z2) - wz(z1));
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.075)';
+    ctx.lineWidth = 2;
     ctx.strokeRect(wx(x1), wz(z1), wx(x2) - wx(x1), wz(z2) - wz(z1));
     ctx.restore();
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-    ctx.font = '700 26px "JetBrains Mono", monospace';
-    ctx.fillText(label, wx(x1) + 18, wz(z2) - 34);
-    ctx.fillStyle = 'rgba(165, 177, 196, 0.42)';
-    ctx.font = '600 18px "PingFang SC", sans-serif';
-    ctx.fillText(sub, wx(x1) + 18, wz(z2) - 12);
+    ctx.font = '700 23px "JetBrains Mono", monospace';
+    ctx.fillText(code, wx(x1) + 18, wz(z2) - 34);
+    ctx.fillStyle = 'rgba(176, 188, 206, 0.44)';
+    ctx.font = '600 18px "PingFang SC", "Noto Sans SC", sans-serif';
+    ctx.fillText(title, wx(x1) + 18, wz(z2) - 11);
   };
 
-  drawZoneOutline(-16.8, -9.8, -9.2, 9.6, 'ZONE A // INBOUND', '原棉卸货与立体缓存区');
-  drawZoneOutline(-7.6, -9.8, 6.8, 9.6, 'ZONE B // SPINNING WORKSHOP', '半结构化纺纱车间 (梳棉·并条·细纱)');
-  drawZoneOutline(8.2, -9.8, 16.8, 9.6, 'ZONE C // OUTBOUND DOCK', '成品立体库与自动装车月台');
+  drawProcessZone(-16.8, -9.9, -6.1, 9.7, 'PROCESS 01 // CARDING & DRAWING', '前纺工段（梳棉机 · 条桶暂存 · 并条机）');
+  drawProcessZone(-5.5, -9.9, 5.5, 9.7, 'PROCESS 02 // ROVING & VORTEX', '跨工段转运（粗纱机 · 缓存区 · 涡流纺/气流纺）');
+  drawProcessZone(6.1, -9.9, 16.8, 9.7, 'PROCESS 03 // SPINNING & WINDING', '后纺衔接（环锭细纱机 · 自动络筒机 · 空管回收）');
+
+  // Authentic yellow sliver-can parking slots inside buffer bays (like real workshop photo)
+  ctx.strokeStyle = 'rgba(245, 178, 39, 0.36)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(wx(-15.1), wz(6.2), wx(-11.7) - wx(-15.1), wz(8.3) - wz(6.2));
+  ctx.strokeRect(wx(-5.2), wz(6.3), wx(-2.4) - wx(-5.2), wz(8.3) - wz(6.3));
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
@@ -350,54 +329,60 @@ function createFactoryFloorTexture() {
   return tex;
 }
 
-function createSliverCanTexture(code = '122') {
+let _cachedCanTextures = new Map();
+function getSliverCanTexture(code = '122', tint = '#e8e3d5') {
+  const key = `${code}_${tint}`;
+  if (_cachedCanTextures.has(key)) return _cachedCanTextures.get(key);
+
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 256;
   const ctx = c.getContext('2d');
 
-  // Cream/ivory textured HDPE sliver can body
-  ctx.fillStyle = '#e8e3d5';
+  ctx.fillStyle = tint;
   ctx.fillRect(0, 0, 512, 256);
 
-  // Subtle lower wear bands (authentic to real image32.png!)
-  ctx.fillStyle = 'rgba(150, 138, 114, 0.24)';
-  ctx.fillRect(0, 148, 512, 16);
-  ctx.fillRect(0, 178, 512, 14);
-  ctx.fillRect(0, 206, 512, 18);
+  // Authentic lower scuff protection bands
+  ctx.fillStyle = 'rgba(135, 124, 104, 0.22)';
+  ctx.fillRect(0, 152, 512, 15);
+  ctx.fillRect(0, 182, 512, 14);
+  ctx.fillRect(0, 210, 512, 16);
 
-  // White fiducial AprilTag / QR band near top
+  // Upper fiducial identification band
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 38, 512, 54);
+  ctx.fillRect(0, 36, 512, 52);
 
   for (let i = 0; i < 4; i++) {
     const bx = 28 + i * 124;
     ctx.fillStyle = '#111827';
-    ctx.fillRect(bx, 45, 40, 40);
+    ctx.fillRect(bx, 43, 38, 38);
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(bx + 6, 51, 10, 10);
-    ctx.fillRect(bx + 22, 65, 11, 11);
-    ctx.fillRect(bx + 8, 69, 8, 8);
+    ctx.fillRect(bx + 6, 49, 9, 9);
+    ctx.fillRect(bx + 21, 63, 10, 10);
+    ctx.fillRect(bx + 8, 66, 8, 8);
 
     ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText(code, bx + 48, 72);
+    ctx.font = 'bold 19px monospace';
+    ctx.fillText(code, bx + 46, 69);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  _cachedCanTextures.set(key, tex);
   return tex;
 }
 
 /* ==========================================================================
-   3D MESH BUILDERS: CARGO, MACHINES & "ONE BRAIN MULTI-FORM" ROBOTS
+   REALISTIC TEXTILE CARGO BUILDERS (满桶 / 空桶 / 背负双桶 / 满管纱 / 空纱管)
    ========================================================================== */
-function buildSliverCanMesh(code = '122') {
+function buildSliverCanMesh(code = '122', isFull = true, tint = '#e8e3d5') {
   const group = new THREE.Group();
-  const bodyGeo = new THREE.CylinderGeometry(0.34, 0.33, 1.06, 28);
+
+  // Outer HDPE cylindrical barrel (open-look top when empty, coiled cotton dome when full)
+  const bodyGeo = new THREE.CylinderGeometry(0.34, 0.33, 1.06, 26);
   const bodyMat = new THREE.MeshStandardMaterial({
-    map: createSliverCanTexture(code),
-    roughness: 0.48,
+    map: getSliverCanTexture(code, tint),
+    roughness: 0.46,
     metalness: 0.08,
   });
   const body = new THREE.Mesh(bodyGeo, bodyMat);
@@ -406,200 +391,236 @@ function buildSliverCanMesh(code = '122') {
   body.receiveShadow = true;
   group.add(body);
 
-  // Stainless steel top & bottom rims
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 });
-  const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.022, 12, 28), rimMat);
+  // Stainless steel top & bottom anti-collision rings
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd1d9e6, metalness: 0.85, roughness: 0.22 });
+  const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.022, 10, 26), rimMat);
   topRim.rotation.x = Math.PI / 2;
   topRim.position.y = 1.06;
   group.add(topRim);
 
-  // Fluffy coiled white cotton sliver inside top
-  const cotton = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.30, 0.30, 0.08, 24),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 })
-  );
-  cotton.position.y = 1.04;
-  group.add(cotton);
+  const botRim = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.345, 0.05, 24), rimMat);
+  botRim.position.y = 0.025;
+  group.add(botRim);
 
-  return group;
-}
+  if (isFull) {
+    // Fluffy coiled white cotton sliver mound rising slightly above top rim
+    const cottonBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.305, 0.305, 0.12, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfafcff, roughness: 0.92 })
+    );
+    cottonBase.position.y = 1.04;
+    group.add(cottonBase);
 
-function buildBobbinTrolleyMesh() {
-  const group = new THREE.Group();
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.4, metalness: 0.55 });
-  const yarnMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
-
-  // Base platform
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.72), steelMat);
-  base.position.y = 0.14;
-  base.castShadow = true;
-  group.add(base);
-
-  // Side uprights
-  for (const sx of [-0.43, 0.43]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.88, 0.66), steelMat);
-    post.position.set(sx, 0.58, 0);
-    post.castShadow = true;
-    group.add(post);
-  }
-
-  // Conical yarn bobbins (3x2x2 array)
-  const coneGeo = new THREE.CylinderGeometry(0.06, 0.09, 0.22, 14);
-  for (let ly = 0; ly < 2; ly++) {
-    for (let ix = -1; ix <= 1; ix++) {
-      for (let iz = -0.5; iz <= 0.5; iz += 1) {
-        const cone = new THREE.Mesh(coneGeo, yarnMat);
-        cone.position.set(ix * 0.24, 0.32 + ly * 0.34, iz * 0.24);
-        cone.castShadow = true;
-        group.add(cone);
-      }
-    }
-  }
-  return group;
-}
-
-function buildPalletMesh(variant = 'cotton') {
-  const group = new THREE.Group();
-  const palletMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.55, metalness: 0.15 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.13, 1.05), palletMat);
-  base.position.y = 0.065;
-  base.castShadow = true;
-  base.receiveShadow = true;
-  group.add(base);
-
-  if (variant === 'cotton') {
-    const baleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.82 });
-    const strapMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 });
-    for (let i = 0; i < 2; i++) {
-      const bale = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.44, 0.94), baleMat);
-      bale.position.y = 0.35 + i * 0.45;
-      bale.castShadow = true;
-      group.add(bale);
-    }
-    for (const sx of [-0.3, 0.3]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.91, 0.96), strapMat);
-      strap.position.set(sx, 0.58, 0);
-      group.add(strap);
-    }
+    const coilRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.17, 0.085, 10, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 })
+    );
+    coilRing.rotation.x = Math.PI / 2;
+    coilRing.position.y = 1.08;
+    group.add(coilRing);
   } else {
-    const boxMat = new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.72 });
-    for (let y = 0; y < 2; y++) {
-      for (let x = -0.26; x <= 0.26; x += 0.52) {
-        for (let z = -0.23; z <= 0.23; z += 0.46) {
-          const carton = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.40, 0.43), boxMat);
-          carton.position.set(x, 0.33 + y * 0.41, z);
-          carton.castShadow = true;
-          group.add(carton);
-        }
+    // Recessed dark interior + metallic pantograph spring plate for Empty Sliver Can (空桶)
+    const darkWell = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.31, 0.31, 0.04, 22),
+      new THREE.MeshBasicMaterial({ color: 0x12161f })
+    );
+    darkWell.position.y = 1.045;
+    group.add(darkWell);
+
+    const springDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 0.02, 18),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.35 })
+    );
+    springDisc.position.y = 1.066;
+    group.add(springDisc);
+  }
+
+  return group;
+}
+
+/* Dorsal Dual Sliver Cans carried on 背桶智运机器人 */
+function buildDorsalDualCansMesh() {
+  const group = new THREE.Group();
+  const c1 = buildSliverCanMesh('205', true, '#dfe7f2');
+  c1.scale.setScalar(0.84);
+  c1.position.set(0, 0, 0.29);
+
+  const c2 = buildSliverCanMesh('206', true, '#dfe7f2');
+  c2.scale.setScalar(0.84);
+  c2.position.set(0, 0, -0.31);
+
+  group.add(c1, c2);
+  return group;
+}
+
+/* Ring Spinning Yarn Cops (满管纱) or Empty Yarn Tubes (空纱管) Tray Batch */
+function buildYarnCopBatchMesh(mode = 'full') {
+  const group = new THREE.Group();
+  const trayMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.55 });
+  const yarnMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.88 });
+  const orangeTubeMat = new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.4 });
+  const blueTubeMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 });
+
+  // Precision peg-tray base (管纱插锭托盘)
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.045, 0.46), trayMat);
+  tray.position.y = 0.025;
+  group.add(tray);
+
+  for (let ix = -1.5; ix <= 1.5; ix += 1) {
+    for (let iz = -1; iz <= 1; iz += 1) {
+      const px = ix * 0.145;
+      const pz = iz * 0.135;
+      const tubeMat = (Math.abs(Math.round(ix + iz)) % 2 === 0) ? orangeTubeMat : blueTubeMat;
+
+      // Inner plastic spinning tube (纱管芯)
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.020, 0.27, 10), tubeMat);
+      tube.position.set(px, 0.16, pz);
+      group.add(tube);
+
+      if (mode === 'full') {
+        // Plump white Ring Yarn Cop body (环锭细纱满管纱：中部圆柱+上下锥收口)
+        const copBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.040, 0.17, 12), yarnMat);
+        copBody.position.set(px, 0.135, pz);
+        group.add(copBody);
+
+        const copNose = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.055, 12), yarnMat);
+        copNose.position.set(px, 0.245, pz);
+        group.add(copNose);
       }
     }
   }
   return group;
 }
 
-/* Robot 1: YZ-C100 具身条桶抱夹机器人 (Modelled after image29.png & image32.png) */
-function buildSliverRobotMesh() {
+/* ==========================================================================
+   THREE BESPOKE TEXTILE ROBOTS (Exact Structural Match to Official Specs)
+   ========================================================================== */
+
+/* 1. YZ-B100 抱桶智行机器人（抱夹式·梳棉条桶）
+   - 视觉+力觉识别 + 机械臂环抱桶身 + 抱起离地转运（不拖拽、不挤压棉条） */
+function buildClampSliverRobotMesh() {
   const root = new THREE.Group();
 
-  const whiteArmor = new THREE.MeshStandardMaterial({ color: 0xeaeef5, roughness: 0.32, metalness: 0.25 });
-  const darkChassis = new THREE.MeshStandardMaterial({ color: 0x151b26, roughness: 0.45, metalness: 0.55 });
-  const silverClamp = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.78 });
-  const neonEmerald = new THREE.MeshBasicMaterial({ color: 0xff5a26 });
+  const titaniumWhite = new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.30, metalness: 0.24 });
+  const darkChassis = new THREE.MeshStandardMaterial({ color: 0x151a24, roughness: 0.44, metalness: 0.58 });
+  const gunmetal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.68 });
+  const brushedAlloy = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.26, metalness: 0.80 });
+  const forcePadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+  const signalOrange = new THREE.MeshBasicMaterial({ color: 0xff5a26 });
 
-  // Base bumper skirt
-  const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.14, 1.12), darkChassis);
-  skirt.position.set(0, 0.10, -0.1);
-  skirt.castShadow = true;
-  root.add(skirt);
+  // Anti-collision stainless bumper + base chassis
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.13, 1.08), darkChassis);
+  bumper.position.set(0, 0.09, -0.14);
+  bumper.castShadow = true;
+  root.add(bumper);
 
-  // Rear counterweight & compute cabinet (white sculpted shell + angled HMI touch panel)
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.86, 0.76), whiteArmor);
-  body.position.set(0, 0.58, -0.26);
+  // Front safety LiDAR slit
+  const frontLidar = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.035, 0.03),
+    new THREE.MeshBasicMaterial({ color: 0x5b93f5 })
+  );
+  frontLidar.position.set(0, 0.10, 0.41);
+  root.add(frontLidar);
+
+  // Sculpted rear counterweight & compute housing (inspired by robot-sliver-mast-clean.png)
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.84, 0.74), titaniumWhite);
+  body.position.set(0, 0.56, -0.28);
   body.castShadow = true;
   root.add(body);
 
-  // Side yellow service panel accent (just like image37.png!)
-  const sideAccent = new THREE.Mesh(
-    new THREE.BoxGeometry(0.88, 0.54, 0.28),
-    new THREE.MeshStandardMaterial({ color: 0xd99b16, roughness: 0.4 })
-  );
-  sideAccent.position.set(0, 0.46, -0.22);
-  root.add(sideAccent);
+  const sidePanel = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.38), gunmetal);
+  sidePanel.position.set(0, 0.46, -0.24);
+  root.add(sidePanel);
 
-  // Angled HMI screen on rear top
-  const screen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.04, 0.28),
-    new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+  // Angled industrial HMI touchscreen + Red E-Stop
+  const hmi = new THREE.Mesh(
+    new THREE.BoxGeometry(0.40, 0.035, 0.26),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
   );
-  screen.position.set(0, 1.02, -0.36);
-  screen.rotation.x = -0.35;
-  root.add(screen);
+  hmi.position.set(0, 1.00, -0.38);
+  hmi.rotation.x = -0.36;
+  root.add(hmi);
 
-  // Red E-stop button
   const estop = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.035, 0.035, 0.04, 14),
+    new THREE.CylinderGeometry(0.032, 0.032, 0.04, 14),
     new THREE.MeshStandardMaterial({ color: 0xef4444 })
   );
-  estop.position.set(0.32, 1.03, -0.24);
+  estop.position.set(0.30, 1.00, -0.24);
   root.add(estop);
 
-  // Vertical dual-rail black mast
-  for (const mx of [-0.24, 0.24]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.62, 0.10), darkChassis);
-    rail.position.set(mx, 0.92, 0.16);
+  // Vertical Dual-Rail Lift Mast + Vision/Force Perception Tower
+  for (const mx of [-0.22, 0.22]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.56, 0.09), darkChassis);
+    rail.position.set(mx, 0.88, 0.12);
     rail.castShadow = true;
     root.add(rail);
   }
+  const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.12), darkChassis);
+  crossBeam.position.set(0, 1.66, 0.12);
+  root.add(crossBeam);
 
-  // Top LiDAR & RGB-D Vision Tower + Green Status Beacon
-  const mastTop = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.14), darkChassis);
-  mastTop.position.set(0, 1.72, 0.16);
-  root.add(mastTop);
+  // Stereo RGB-D Vision Camera Bar + 3D LiDAR Dome
+  const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.12), titaniumWhite);
+  camHead.position.set(0, 1.75, 0.16);
+  root.add(camHead);
 
   const lidarPuck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.09, 0.11, 20),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.2 })
+    new THREE.CylinderGeometry(0.085, 0.085, 0.10, 18),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.72, roughness: 0.2 })
   );
-  lidarPuck.position.set(0, 1.83, 0.18);
+  lidarPuck.position.set(0, 1.86, 0.15);
   root.add(lidarPuck);
 
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), neonEmerald);
-  beacon.position.set(0, 1.96, 0.18);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 14), signalOrange);
+  beacon.position.set(0, 1.98, 0.15);
   root.add(beacon);
 
-  // Animated Carriage + Dual Curved C-Clamp Gripper Arms
+  // Elevating Carriage + Wrap-Around Force-Controlled Curved Arms (环抱式力控机械臂)
   const carriage = new THREE.Group();
-  carriage.position.set(0, 0.12, 0.22);
+  carriage.position.set(0, 0.06, 0.18);
   root.add(carriage);
 
-  const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.07), silverClamp);
+  const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.76, 0.065), darkChassis);
   backPlate.position.set(0, 0.52, 0);
   carriage.add(backPlate);
 
-  const leftJaw = new THREE.Group();
-  leftJaw.position.set(-0.24, 0.50, 0.04);
-  const rightJaw = new THREE.Group();
-  rightJaw.position.set(0.24, 0.50, 0.04);
+  // Left & Right Curved Wrap-Around Arms (upper force-sensing arc + lower perforated cradle)
+  const buildCurvedArm = (side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.22, 0.50, 0.03);
 
-  const jawArmGeo = new THREE.BoxGeometry(0.06, 0.56, 0.48);
-  const lMesh = new THREE.Mesh(jawArmGeo, silverClamp);
-  lMesh.position.set(-0.08, 0, 0.22);
-  leftJaw.add(lMesh);
+    // Upper curved C-clamp arm
+    const upperArc = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.20, 0.44), titaniumWhite);
+    upperArc.position.set(side * 0.13, 0.16, 0.20);
+    upperArc.castShadow = true;
+    pivot.add(upperArc);
 
-  const rMesh = new THREE.Mesh(jawArmGeo, silverClamp);
-  rMesh.position.set(0.08, 0, 0.22);
-  rightJaw.add(rMesh);
+    const innerTip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.055), forcePadMat);
+    innerTip.position.set(side * 0.08, 0.16, 0.41);
+    pivot.add(innerTip);
 
+    // Lower alloy support ribs (matches perforated silver cradle in real photo!)
+    for (const ry of [-0.12, -0.28]) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.42), brushedAlloy);
+      rib.position.set(side * 0.13, ry, 0.19);
+      pivot.add(rib);
+    }
+
+    return pivot;
+  };
+
+  const leftJaw = buildCurvedArm(-1);
+  const rightJaw = buildCurvedArm(1);
   carriage.add(leftJaw, rightJaw);
 
-  // Cargo mount point right between the C-clamps
+  // Cargo Mount: positioned inside the curved arms so lifting carriage lifts can clear off floor!
   const cargoMount = new THREE.Group();
-  cargoMount.position.set(0, 0.04, 0.36);
+  cargoMount.position.set(0, 0.02, 0.34);
   carriage.add(cargoMount);
 
-  // AI Vision Perception Cone (visible during sensing/clamping)
-  const coneGeo = new THREE.ConeGeometry(0.85, 2.2, 24, 1, true);
-  coneGeo.translate(0, -1.1, 0);
+  // Subtle Vision + Force Perception Cone (visible only during active sensing/docking)
+  const coneGeo = new THREE.ConeGeometry(0.75, 1.9, 20, 1, true);
+  coneGeo.translate(0, -0.95, 0);
   coneGeo.rotateX(-Math.PI / 2);
   const scanCone = new THREE.Mesh(
     coneGeo,
@@ -611,7 +632,7 @@ function buildSliverRobotMesh() {
       depthWrite: false,
     })
   );
-  scanCone.position.set(0, 1.35, 0.25);
+  scanCone.position.set(0, 1.45, 0.22);
   root.add(scanCone);
 
   return {
@@ -624,197 +645,104 @@ function buildSliverRobotMesh() {
     lidarPuck,
     scanCone,
     setGrip(openRatio, liftHeight) {
-      // openRatio: 1 = open wide, 0 = clamped tight
-      const angle = 0.04 + openRatio * 0.36;
-      leftJaw.rotation.y = angle;
-      rightJaw.rotation.y = -angle;
-      carriage.position.y = 0.06 + liftHeight;
+      const angle = 0.02 + openRatio * 0.38;
+      leftJaw.rotation.y = -angle;
+      rightJaw.rotation.y = angle;
+      // Lift clear off floor (up to ~0.20m) — zero floor dragging!
+      carriage.position.y = 0.04 + liftHeight;
     },
   };
 }
 
-/* Robot 2: YZ-W200 双翼潜伏全向AMR (Modelled after image28.png & image39.png) */
-function buildWingAmrMesh() {
+/* 2. YZ-D200 背桶智运机器人（背负式·涡流纺/气流纺/粗纱机条桶）
+   - 承载平台托举条桶，无需侧向抱夹，稳定承载重载；一次背负单只或多只 */
+function buildDorsalSliverRobotMesh() {
   const root = new THREE.Group();
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.2 });
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.75 });
-  const cyanLed = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
 
-  // Sleek low-profile rectangular base with glowing corner LED strips
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 1.18), whiteMat);
-  base.position.y = 0.14;
-  base.castShadow = true;
-  root.add(base);
+  const titaniumWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.22 });
+  const gunmetal = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.40, metalness: 0.62 });
+  const deckSteel = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.74 });
+  const cobaltLed = new THREE.MeshBasicMaterial({ color: 0x5b93f5 });
 
-  // Glowing corner LED strips
-  for (const sx of [-0.45, 0.45]) {
-    for (const sz of [-0.57, 0.57]) {
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.045, 0.12), cyanLed);
-      led.position.set(sx * 0.92, 0.16, sz * 0.94);
+  // Heavy-duty low-profile AMR chassis (elongated to carry 2 sliver cans on dorsal deck!)
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.24, 1.56), titaniumWhite);
+  chassis.position.set(0, 0.16, 0);
+  chassis.castShadow = true;
+  root.add(chassis);
+
+  const lowerSkirt = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.09, 1.60), gunmetal);
+  lowerSkirt.position.set(0, 0.065, 0);
+  root.add(lowerSkirt);
+
+  // Corner 360° safety status strips
+  for (const sx of [-0.47, 0.47]) {
+    for (const sz of [-0.75, 0.75]) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.14), cobaltLed);
+      led.position.set(sx, 0.19, sz);
       root.add(led);
     }
   }
 
-  // Orange front charging contact plate (exact detail from image28.png!)
-  const chargePlate = new THREE.Mesh(
-    new THREE.BoxGeometry(0.24, 0.08, 0.03),
-    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 })
+  // Front auto-charging contact pads (自动回充触点)
+  const chargePad = new THREE.Mesh(
+    new THREE.BoxGeometry(0.26, 0.07, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.75, roughness: 0.28 })
   );
-  chargePlate.position.set(0, 0.13, 0.59);
-  root.add(chargePlate);
+  chargePad.position.set(0, 0.14, 0.80);
+  root.add(chargePad);
 
-  // Rear vertical perception cabinet + top LiDAR mast
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.26), whiteMat);
-  tower.position.set(0, 0.68, -0.40);
-  tower.castShadow = true;
-  root.add(tower);
-
-  const sensorPole = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.36, 0.10), whiteMat);
-  sensorPole.position.set(0, 1.28, -0.40);
-  root.add(sensorPole);
+  // Compact front embodied navigation column (does not block dorsal platform!)
+  const navTower = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.18), gunmetal);
+  navTower.position.set(0, 0.62, 0.66);
+  navTower.castShadow = true;
+  root.add(navTower);
 
   const lidarPuck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.085, 0.085, 0.1, 18),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 })
+    new THREE.CylinderGeometry(0.08, 0.08, 0.095, 18),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.78, roughness: 0.2 })
   );
-  lidarPuck.position.set(0, 1.48, -0.40);
+  lidarPuck.position.set(0, 1.04, 0.66);
   root.add(lidarPuck);
 
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), cyanLed);
-  beacon.position.set(0, 1.59, -0.40);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), cobaltLed);
+  beacon.position.set(0, 1.15, 0.66);
   root.add(beacon);
 
-  // Dual articulated wing-paddles on turntable deck
+  // Elevating Dorsal Carrier Platform (背负式托举承载平台 — 无需侧向抱夹!)
   const carriage = new THREE.Group();
-  carriage.position.set(0, 0.25, 0.12);
+  carriage.position.set(0, 0.29, -0.08);
   root.add(carriage);
 
-  const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.52, 0.54), wingMat);
-  leftJaw.position.set(-0.34, 0.28, 0);
-  const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.52, 0.54), wingMat);
-  rightJaw.position.set(0.34, 0.28, 0);
-  carriage.add(leftJaw, rightJaw);
+  const topDeck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.06, 1.26), deckSteel);
+  topDeck.castShadow = true;
+  carriage.add(topDeck);
+
+  // Low circular anti-slip locating wells & powered transfer rollers for dual sliver cans
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.28 });
+  for (const wz of [-0.31, 0.29]) {
+    const well = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.02, 8, 24), rimMat);
+    well.rotation.x = Math.PI / 2;
+    well.position.set(0, 0.04, wz);
+    carriage.add(well);
+  }
+
+  // Subtle low back-stop rail (not side clamping arms)
+  const backStop = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.04), rimMat);
+  backStop.position.set(0, 0.09, -0.62);
+  carriage.add(backStop);
 
   const cargoMount = new THREE.Group();
-  cargoMount.position.set(0, 0.02, 0.04);
+  cargoMount.position.set(0, 0.035, 0);
   carriage.add(cargoMount);
 
-  const coneGeo = new THREE.ConeGeometry(0.8, 2.0, 20, 1, true);
-  coneGeo.translate(0, -1.0, 0);
-  coneGeo.rotateX(-Math.PI / 2);
-  const scanCone = new THREE.Mesh(
-    coneGeo,
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
-  );
-  scanCone.position.set(0, 1.2, -0.2);
-  root.add(scanCone);
-
-  return {
-    root,
-    carriage,
-    leftJaw,
-    rightJaw,
-    cargoMount,
-    beacon,
-    lidarPuck,
-    scanCone,
-    setGrip(openRatio, liftHeight) {
-      leftJaw.position.x = -0.30 - openRatio * 0.16;
-      rightJaw.position.x = 0.30 + openRatio * 0.16;
-      carriage.position.y = 0.24 + liftHeight;
-    },
-  };
-}
-
-/* Robot 3: YZ-F300 Ⅲ类无人平衡重叉车 (Modelled after image27.png) */
-function buildForkliftMesh() {
-  const root = new THREE.Group();
-  const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.34, metalness: 0.32 });
-  const slateSteel = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.68 });
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
-  const greenBattery = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.5 });
-
-  // Counterbalance crimson body
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.72, 1.38), crimsonMat);
-  body.position.set(0, 0.52, -0.28);
-  body.castShadow = true;
-  root.add(body);
-
-  // Side green lithium module (signature detail from image27.png!)
-  for (const sx of [-0.55, 0.55]) {
-    const bat = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.38), greenBattery);
-    bat.position.set(sx, 0.36, -0.18);
-    root.add(bat);
-  }
-
-  // 4 chunky industrial tires
-  const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.18, 20);
-  wheelGeo.rotateZ(Math.PI / 2);
-  for (const [wx, wz] of [[-0.54, 0.22], [0.54, 0.22], [-0.48, -0.74], [0.48, -0.74]]) {
-    const wheel = new THREE.Mesh(wheelGeo, tireMat);
-    wheel.position.set(wx, 0.24, wz);
-    wheel.castShadow = true;
-    root.add(wheel);
-  }
-
-  // Overhead safety cage
-  for (const [px, pz] of [[-0.46, 0.16], [0.46, 0.16], [-0.46, -0.82], [0.46, -0.82]]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 0.06), slateSteel);
-    post.position.set(px, 1.36, pz);
-    root.add(post);
-  }
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.06, 1.08), slateSteel);
-  roof.position.set(0, 1.90, -0.33);
-  root.add(roof);
-
-  // Top autonomous 3D LiDAR dome + amber/emerald beacon
-  const lidarPuck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.1, 0.1, 0.12, 18),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.2 })
-  );
-  lidarPuck.position.set(0, 2.0, -0.05);
-  root.add(lidarPuck);
-
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0x60a5fa }));
-  beacon.position.set(0, 2.12, -0.05);
-  root.add(beacon);
-
-  // Heavy Front Dual Mast
-  for (const mx of [-0.34, 0.34]) {
-    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.05, 0.12), slateSteel);
-    mast.position.set(mx, 1.08, 0.48);
-    mast.castShadow = true;
-    root.add(mast);
-  }
-
-  // Animated Fork Carriage
-  const carriage = new THREE.Group();
-  carriage.position.set(0, 0.08, 0.56);
-  root.add(carriage);
-
-  const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.48, 0.06), slateSteel);
-  backrest.position.set(0, 0.32, 0);
-  carriage.add(backrest);
-
-  for (const fx of [-0.28, 0.28]) {
-    const fork = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.96), slateSteel);
-    fork.position.set(fx, 0.05, 0.48);
-    fork.castShadow = true;
-    carriage.add(fork);
-  }
-
-  const cargoMount = new THREE.Group();
-  cargoMount.position.set(0, 0.08, 0.52);
-  carriage.add(cargoMount);
-
-  const coneGeo = new THREE.ConeGeometry(0.95, 2.5, 22, 1, true);
-  coneGeo.translate(0, -1.25, 0);
+  const coneGeo = new THREE.ConeGeometry(0.75, 1.8, 20, 1, true);
+  coneGeo.translate(0, -0.9, 0);
   coneGeo.rotateX(-Math.PI / 2);
   const scanCone = new THREE.Mesh(
     coneGeo,
     new THREE.MeshBasicMaterial({ color: 0x5b93f5, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
   );
-  scanCone.position.set(0, 1.85, 0.35);
+  scanCone.position.set(0, 0.88, 0.74);
   root.add(scanCone);
 
   return {
@@ -825,7 +753,141 @@ function buildForkliftMesh() {
     lidarPuck,
     scanCone,
     setGrip(_openRatio, liftHeight) {
-      carriage.position.y = 0.04 + liftHeight * 1.35;
+      // Pure vertical dorsal platform elevation (托举承载)
+      carriage.position.y = 0.28 + liftHeight * 0.55;
+    },
+  };
+}
+
+/* 3. YZ-G300 管纱智送机器人（环锭细纱机、自动络筒机·管纱搬运）
+   - 视觉识别管纱与空管 + 末端轻柔取放机械臂 + 满管纱送喂与空纱管双向流转托盘 */
+function buildBobbinShuttleRobotMesh() {
+  const root = new THREE.Group();
+
+  const titaniumWhite = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.28, metalness: 0.22 });
+  const gunmetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.62 });
+  const armAlloy = new THREE.MeshStandardMaterial({ color: 0xdbe4f0, roughness: 0.25, metalness: 0.72 });
+  const jointOrange = new THREE.MeshStandardMaterial({ color: 0xff5a26, roughness: 0.35, metalness: 0.35 });
+  const blueBinMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.2 });
+
+  // Agile omnidirectional AMR base
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.24, 1.16), titaniumWhite);
+  base.position.set(0, 0.15, 0);
+  base.castShadow = true;
+  root.add(base);
+
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 1.20), gunmetal);
+  bumper.position.set(0, 0.06, 0);
+  root.add(bumper);
+
+  // Elevated Dual-Zone Turnover Deck (前舱：满管纱定位盘 | 后舱：空纱管回收筐)
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.30, 1.06), gunmetal);
+  deck.position.set(0, 0.42, 0);
+  deck.castShadow = true;
+  root.add(deck);
+
+  // Rear empty-tube return basket (同步回收空纱管筐) with a few visible colored empty tubes
+  const emptyBin = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.32), blueBinMat);
+  emptyBin.position.set(0, 0.64, -0.32);
+  root.add(emptyBin);
+  for (let tx = -0.20; tx <= 0.20; tx += 0.10) {
+    const miniTube = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.016, 0.20, 8),
+      new THREE.MeshStandardMaterial({ color: 0xff7849, roughness: 0.4 })
+    );
+    miniTube.position.set(tx, 0.74, -0.32);
+    miniTube.rotation.z = (tx * 0.8);
+    root.add(miniTube);
+  }
+
+  // Central Vision Column + 3D LiDAR + Articulated Soft-Gripper Robotic Arm (轻柔取放机械臂)
+  const column = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.18), titaniumWhite);
+  column.position.set(-0.26, 0.92, -0.06);
+  column.castShadow = true;
+  root.add(column);
+
+  const lidarPuck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.072, 0.072, 0.09, 16),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.78, roughness: 0.2 })
+  );
+  lidarPuck.position.set(-0.26, 1.33, -0.06);
+  root.add(lidarPuck);
+
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.048, 14, 14),
+    new THREE.MeshBasicMaterial({ color: 0x60a5fa })
+  );
+  beacon.position.set(-0.26, 1.44, -0.06);
+  root.add(beacon);
+
+  // Multi-axis Collaborative Manipulator Arm for Gentle Yarn-Cop Transfer
+  const armTurret = new THREE.Group();
+  armTurret.position.set(0.14, 0.62, -0.02);
+  root.add(armTurret);
+
+  const shoulderJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.10, 0.12, 16), jointOrange);
+  shoulderJoint.position.y = 0.06;
+  armTurret.add(shoulderJoint);
+
+  const upperArm = new THREE.Group();
+  upperArm.position.set(0, 0.12, 0);
+  armTurret.add(upperArm);
+
+  const link1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.08), armAlloy);
+  link1.position.set(0, 0.22, 0.06);
+  link1.rotation.x = 0.28;
+  upperArm.add(link1);
+
+  const foreArm = new THREE.Group();
+  foreArm.position.set(0, 0.42, 0.12);
+  upperArm.add(foreArm);
+
+  const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), jointOrange);
+  foreArm.add(elbowJoint);
+
+  const link2 = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.42), armAlloy);
+  link2.position.set(0, -0.02, 0.20);
+  foreArm.add(link2);
+
+  // Soft multi-cop parallel end-effector + 3D Eye-in-Hand RGB-D camera
+  const softGripper = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.14), gunmetal);
+  softGripper.position.set(0, -0.07, 0.39);
+  foreArm.add(softGripper);
+
+  // Front Tray Cargo Mount (carries 满管纱 batch or 空纱管 batch)
+  const carriage = new THREE.Group();
+  carriage.position.set(0, 0.58, 0.18);
+  root.add(carriage);
+
+  const cargoMount = new THREE.Group();
+  carriage.add(cargoMount);
+
+  const coneGeo = new THREE.ConeGeometry(0.68, 1.65, 18, 1, true);
+  coneGeo.translate(0, -0.82, 0);
+  coneGeo.rotateX(-Math.PI / 2);
+  const scanCone = new THREE.Mesh(
+    coneGeo,
+    new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  scanCone.position.set(-0.20, 1.18, 0.12);
+  root.add(scanCone);
+
+  return {
+    root,
+    carriage,
+    cargoMount,
+    beacon,
+    lidarPuck,
+    scanCone,
+    armTurret,
+    upperArm,
+    foreArm,
+    setGrip(openRatio, liftHeight) {
+      // Gentle reach-out & dip motion during yarn cop / empty tube transfer
+      const reach = (1 - openRatio) * 0.45 + liftHeight * 1.1;
+      armTurret.rotation.y = Math.sin(reach * 1.6) * 0.18;
+      upperArm.rotation.x = 0.26 * reach;
+      foreArm.rotation.x = 0.32 * reach;
     },
   };
 }
@@ -848,7 +910,7 @@ export class VirtualTextileFactory {
     this.replanCount = 0;
     this.swarmAuto = true;
     this.obstaclePlacementMode = false;
-    this.selectedRobotId = 'YZ-C100';
+    this.selectedRobotId = 'YZ-B100';
     this.cameraMode = 'overview'; // overview | workshop | chase | top
     this.leftDragMode = 'rotate'; // rotate | pan
     this.isTheater = false;
@@ -863,7 +925,22 @@ export class VirtualTextileFactory {
     this.robots = [];
     this.spatialLabels = [];
     this.pulseRings = [];
+    this.spinningRotors = [];
     this.clock = new THREE.Clock();
+
+    // Live Carding -> Drawing Full-Can Automation State
+    this.cardingUnit = {
+      state: 'FILLING',      // FILLING | FULL_CALLING | IN_TRANSIT | WAITING_EMPTY
+      fillProgress: 0.78,    // Starts at 78% so visitor immediately witnesses 满桶 -> 自动前往搬运 within ~1.8s!
+      fillRate: 0.135,       // Full cycle ~7.4s during continuous operation
+      coilerDisc: null,
+      sliverStrand: null,
+      activeCanGroup: null,
+      cottonRisingMesh: null,
+      cottonTopCoil: null,
+      towerLightMat: null,
+      lastPinPct: -1,
+    };
 
     this.pointer = new THREE.Vector2();
     this.raycaster = new THREE.Raycaster();
@@ -875,10 +952,11 @@ export class VirtualTextileFactory {
     this.bindEvents();
     this.animate();
 
-    // Kick off coordinated initial factory demo after 600ms
+    // Start background autonomous operations for Robot 2 (背桶) & Robot 3 (管纱),
+    // while Robot 1 (抱桶智行机器人) stands ready at 待命点 and auto-launches the instant 梳棉机 hits 100% 满桶!
     setTimeout(() => {
-      this.triggerAutoCycle();
-    }, 550);
+      this.triggerSecondaryAutoCycles();
+    }, 500);
   }
 
   initScene() {
@@ -887,11 +965,11 @@ export class VirtualTextileFactory {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x0a0c10);
-    this.scene.fog = new THREE.FogExp2(0x0a0c10, 0.0135);
+    this.scene.fog = new THREE.FogExp2(0x0a0c10, 0.0128);
 
     const isNarrow = w < 680;
     this.camera = new THREE.PerspectiveCamera(isNarrow ? 40 : 36, w / h, 0.5, 165);
-    this.camera.position.set(0, isNarrow ? 27.5 : 30.5, isNarrow ? 36.5 : 40.5);
+    this.camera.position.set(0, isNarrow ? 27.5 : 30.0, isNarrow ? 36.8 : 40.0);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -912,7 +990,7 @@ export class VirtualTextileFactory {
     this.controls.maxPolarAngle = Math.PI * 0.47;
     this.controls.minDistance = 7;
     this.controls.maxDistance = 54;
-    this.controls.target.set(0, 0.2, 0.4);
+    this.controls.target.set(0, 0.2, 0.2);
 
     this.controls.addEventListener('start', () => {
       this.isOrbitDragging = true;
@@ -929,12 +1007,11 @@ export class VirtualTextileFactory {
       this.container.classList.remove('is-dragging');
     });
 
-    // Balanced Industrial Lighting
-    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.38);
+    const hemi = new THREE.HemisphereLight(0xe6edf7, 0x1e293b, 1.42);
     this.scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.05);
-    keyLight.position.set(14, 26, 16);
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.08);
+    keyLight.position.set(13, 26, 15);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -22;
@@ -946,96 +1023,90 @@ export class VirtualTextileFactory {
     keyLight.shadow.bias = -0.0005;
     this.scene.add(keyLight);
 
-    const rimCyan = new THREE.DirectionalLight(0x7aa2f7, 0.38);
-    rimCyan.position.set(-18, 12, -12);
-    this.scene.add(rimCyan);
+    const fillCobalt = new THREE.DirectionalLight(0x7aa2f7, 0.40);
+    fillCobalt.position.set(-18, 12, -12);
+    this.scene.add(fillCobalt);
 
-    const dockWarm = new THREE.PointLight(0xffb020, 0.9, 18);
-    dockWarm.position.set(13.8, 5.2, 5.0);
-    this.scene.add(dockWarm);
+    const warmSpot = new THREE.PointLight(0xff8c5a, 0.65, 16);
+    warmSpot.position.set(-12.5, 4.8, -4.5);
+    this.scene.add(warmSpot);
   }
 
+  /* ==========================================================================
+     AUTHENTIC TEXTILE MILL MACHINERY & PROCESS LAYOUT
+     ========================================================================== */
   buildEnvironment() {
-    // 1. Epoxy Factory Floor
+    // 1. Clean Epoxy Workshop Floor (Zero floor running lines!)
     const floorGeo = new THREE.PlaneGeometry(38, 24);
     const floorMat = new THREE.MeshStandardMaterial({
       map: createFactoryFloorTexture(),
       roughness: 0.44,
-      metalness: 0.22,
+      metalness: 0.20,
     });
     this.floorMesh = new THREE.Mesh(floorGeo, floorMat);
     this.floorMesh.rotation.x = -Math.PI / 2;
     this.floorMesh.receiveShadow = true;
     this.scene.add(this.floorMesh);
 
-    // Subtle outer perimeter curb
     const borderFrame = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(38.1, 0.12, 24.1)),
-      new THREE.LineBasicMaterial({ color: 0x5b93f5, transparent: true, opacity: 0.22 })
+      new THREE.LineBasicMaterial({ color: 0x5b93f5, transparent: true, opacity: 0.18 })
     );
     borderFrame.position.y = 0.06;
     this.scene.add(borderFrame);
 
-    // 2. ZONE A: Raw Cotton Storage Rack (-13.6, -7.2)
-    this.buildStorageRack(-13.4, -7.2, 'cotton');
-    this.nav.addStaticBox(-13.4, -7.2, 4.8, 2.2);
+    // 2. PROCESS 01 (Left): 梳棉机 (Carding) + 条桶暂存区 + 并条机 (Drawing Frame)
+    this.buildRealisticCardingMachine(-13.8, -7.4);
+    this.nav.addStaticBox(-13.8, -7.5, 2.9, 3.3, 0.50);
 
-    // Decorative inbound bale stack at (-15.4, 7.6)
-    const inboundStack = buildPalletMesh('cotton');
-    inboundStack.position.set(-15.3, 0, 7.6);
-    this.scene.add(inboundStack);
-    this.nav.addStaticBox(-15.3, 7.6, 1.3, 1.2);
+    this.buildRealisticDrawingFrame(-8.2, -7.3);
+    this.nav.addStaticBox(-8.2, -7.4, 2.9, 3.2, 0.50);
 
-    // 3. ZONE B: Spinning Workshop Machines (Carding, Drawing, Vortex Spinning)
-    this.buildCardingMachine(-4.6, -7.2);
-    this.nav.addStaticBox(-4.6, -7.2, 4.5, 2.4);
+    this.buildSliverBufferZone(-13.4, 7.2);
+    this.nav.addStaticBox(-13.4, 7.3, 3.4, 1.7, 0.45);
 
-    this.buildDrawingMachine(2.2, -7.2);
-    this.nav.addStaticBox(2.2, -7.2, 4.5, 2.4);
+    // Standby Pad S0 for 抱桶智行机器人 (自动返回待命点)
+    this.buildStandbyDock(-10.2, 4.8);
 
-    this.buildVortexSpinningMachine(2.2, 7.3);
-    this.nav.addStaticBox(2.2, 7.3, 5.4, 2.3);
+    // 3. PROCESS 02 (Center): 粗纱机 (Roving Frame) + 条桶缓存区/回充桩 + 涡流纺/气流纺机
+    this.buildRealisticRovingFrame(0.2, -7.4);
+    this.nav.addStaticBox(0.2, -7.4, 5.4, 2.2, 0.50);
 
-    // Decorative Sliver Cans in semi-structured buffer (-6.2..-3.6, +7.2)
-    const canCoords = [
-      [-6.1, 7.1, '108'],
-      [-5.2, 7.4, '115'],
-      [-4.2, 7.0, '126'],
-      [-3.3, 7.3, '094'],
-    ];
-    for (const [cx, cz, code] of canCoords) {
-      const can = buildSliverCanMesh(code);
-      can.position.set(cx, 0, cz);
-      can.rotation.y = (cx * 1.7) % 3.14;
-      this.scene.add(can);
-    }
-    this.nav.addStaticBox(-4.7, 7.2, 3.8, 1.4);
+    this.buildCrossSectionBufferAndCharger(-3.8, 7.3);
+    this.nav.addStaticBox(-4.3, 7.3, 3.9, 1.7, 0.45);
 
-    // 4. ZONE C: Finished Yarn High-Bay Rack (+11.2, -7.2) & Outbound Freight Truck (+15.4, +5.0)
-    this.buildStorageRack(11.2, -7.2, 'carton');
-    this.nav.addStaticBox(11.2, -7.2, 4.8, 2.2);
+    this.buildRealisticVortexSpinningMachine(1.8, 7.4);
+    this.nav.addStaticBox(1.8, 7.4, 5.2, 2.2, 0.50);
 
-    this.buildOutboundTruck(15.5, 5.0);
-    this.nav.addStaticBox(15.5, 5.0, 3.6, 2.8);
+    // 4. PROCESS 03 (Right): 环锭细纱机 (Ring Spinning) + 自动络筒机 (Auto Cone Winder) + 空管回收区
+    this.buildRealisticRingSpinningFrame(11.6, -7.3);
+    this.nav.addStaticBox(11.6, -7.3, 6.4, 2.2, 0.50);
 
-    // 5. Interactive Dispatch Stations (Clickable 3D Pads + Floating Spatial Pins)
+    this.buildEmptyTubeRecyclingBay(8.0, 7.3);
+    this.nav.addStaticBox(8.0, 7.3, 2.4, 1.7, 0.45);
+
+    this.buildRealisticAutoConeWinder(13.3, 7.3);
+    this.nav.addStaticBox(13.3, 7.3, 5.2, 2.2, 0.50);
+
+    // 5. Interactive Dispatch Stations (Zero floor guide lines — clean station bays + floating labels)
     const stationDefs = [
-      { id: 'A1', name: '来料卸货台', zone: '原料区', x: -13.6, z: 4.8, cargoType: 'cotton' },
-      { id: 'A2', name: '原料立体库位', zone: '原料区', x: -12.2, z: -4.2, cargoType: 'cotton' },
-      { id: 'B1', name: '梳棉机出桶位', zone: '纺纱车间', x: -4.6, z: -4.2, cargoType: 'sliver' },
-      { id: 'B2', name: '并条机喂入位', zone: '纺纱车间', x: 2.2, z: -4.2, cargoType: 'sliver' },
-      { id: 'B4', name: '条桶非标暂存岛', zone: '纺纱车间', x: -4.6, z: 4.4, cargoType: 'trolley' },
-      { id: 'B3', name: '涡流纺落纱位', zone: '纺纱车间', x: 2.2, z: 4.4, cargoType: 'trolley' },
-      { id: 'C1', name: '成品纱箱库位', zone: '成品区', x: 11.0, z: -4.2, cargoType: 'carton' },
-      { id: 'C2', name: '出库装车月台', zone: '月台区', x: 12.4, z: 5.0, cargoType: 'carton' },
+      { id: 'S1', short: '梳棉', name: '梳棉机落桶位', zone: '前纺梳棉', x: -13.8, z: -4.85, pinX: -14.3, pinY: 2.45, pinZ: -5.4, dockX: -13.8, dockZ: -3.55, lookX: -13.8, lookZ: -5.2, cargoType: 'sliver_full' },
+      { id: 'S2', short: '暂存', name: '条桶暂存区', zone: '前纺梳棉', x: -13.4, z: 5.35, pinY: 1.65, dockX: -13.4, dockZ: 4.05, lookX: -13.4, lookZ: 6.2, cargoType: 'sliver_empty' },
+      { id: 'S3', short: '并条', name: '并条机喂入位', zone: '前纺并条', x: -8.2, z: -4.85, pinX: -7.8, pinY: 1.42, dockX: -8.2, dockZ: -3.55, lookX: -8.2, lookZ: -5.3, cargoType: 'sliver_full' },
+      { id: 'R1', short: '缓存', name: '条桶缓存区', zone: '跨工段缓存', x: -3.8, z: 5.35, pinX: -4.1, pinY: 1.95, dockX: -3.8, dockZ: 3.85, lookX: -3.8, lookZ: 6.3, cargoType: 'dorsal_cans' },
+      { id: 'R2', short: '粗纱', name: '粗纱机工位', zone: '粗纱工段', x: 0.2, z: -4.85, pinY: 1.85, dockX: 0.2, dockZ: -3.55, lookX: 0.2, lookZ: -5.8, cargoType: 'dorsal_cans' },
+      { id: 'R3', short: '涡流', name: '涡流纺工位', zone: '涡流纺工段', x: 1.8, z: 5.35, pinX: 2.1, pinY: 1.42, dockX: 1.8, dockZ: 3.85, lookX: 1.8, lookZ: 6.3, cargoType: 'dorsal_cans' },
+      { id: 'W1', short: '细纱', name: '细纱机落纱位', zone: '细纱工段', x: 10.6, z: -4.85, pinY: 1.85, dockX: 10.6, dockZ: -3.55, lookX: 10.6, lookZ: -5.8, cargoType: 'yarn_cops_full' },
+      { id: 'W2', short: '络筒', name: '络筒机喂纱位', zone: '络筒工段', x: 13.3, z: 5.35, pinX: 13.6, pinY: 1.42, dockX: 13.3, dockZ: 3.85, lookX: 13.3, lookZ: 6.3, cargoType: 'yarn_cops_full' },
+      { id: 'W3', short: '空管', name: '空管回收区', zone: '络筒回收', x: 8.0, z: 5.35, pinX: 7.8, pinY: 1.95, dockX: 8.0, dockZ: 3.85, lookX: 8.0, lookZ: 6.3, cargoType: 'yarn_tubes_empty' },
     ];
 
     for (const def of stationDefs) {
       this.createStationPad(def);
     }
 
-    // Hover target ring on floor
-    const hoverGeo = new THREE.RingGeometry(0.42, 0.56, 32);
+    // Subtle Hover Ring & Destination Target Reticle ONLY (NO dragCommandLine on floor!)
+    const hoverGeo = new THREE.RingGeometry(0.40, 0.54, 32);
     hoverGeo.rotateX(-Math.PI / 2);
     this.hoverRing = new THREE.Mesh(
       hoverGeo,
@@ -1044,199 +1115,541 @@ export class VirtualTextileFactory {
     this.hoverRing.position.y = 0.03;
     this.scene.add(this.hoverRing);
 
-    // Direct Robot Drag-to-Command Tactical Beam & Target Reticle
-    const dragLineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0.25, 0),
-      new THREE.Vector3(0, 0.25, 0),
-    ]);
-    this.dragCommandLine = new THREE.Line(
-      dragLineGeo,
-      new THREE.LineBasicMaterial({ color: 0xff5a26, transparent: true, opacity: 0.95 })
-    );
-    this.dragCommandLine.visible = false;
-    this.scene.add(this.dragCommandLine);
-
-    const reticleGeo = new THREE.RingGeometry(0.55, 0.78, 36);
+    const reticleGeo = new THREE.RingGeometry(0.55, 0.76, 36);
     reticleGeo.rotateX(-Math.PI / 2);
     this.dragTargetReticle = new THREE.Mesh(
       reticleGeo,
       new THREE.MeshBasicMaterial({ color: 0xff5a26, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
     );
-    this.dragTargetReticle.position.y = 0.05;
+    this.dragTargetReticle.position.y = 0.04;
     this.dragTargetReticle.visible = false;
     this.scene.add(this.dragTargetReticle);
   }
 
-  buildStorageRack(cx, cz, variant) {
+  /* 1A. Realistic Carding Machine (梳棉机: 棉箱喂入塔 + 锡林大圆弧罩壳 + 圈条器 + 实时满桶棉条上升动画) */
+  buildRealisticCardingMachine(cx, cz) {
     const group = new THREE.Group();
     group.position.set(cx, 0, cz);
-    const uprightMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.45, metalness: 0.6 });
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.42, metalness: 0.45 });
 
-    for (const ux of [-2.2, -0.75, 0.75, 2.2]) {
-      for (const uz of [-0.9, 0.9]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.6, 0.1), uprightMat);
-        post.position.set(ux, 1.8, uz);
-        post.castShadow = true;
+    const lightCabinet = new THREE.MeshStandardMaterial({ color: 0xd8dee9, roughness: 0.34, metalness: 0.30 });
+    const tealIndustrial = new THREE.MeshStandardMaterial({ color: 0x264e5a, roughness: 0.38, metalness: 0.45 });
+    const darkFrame = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.45, metalness: 0.60 });
+    const stainless = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.82 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.85 });
+
+    // Rear Chute Feed Tower (后部气压棉箱喂棉塔)
+    const chuteTower = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.85, 0.78), lightCabinet);
+    chuteTower.position.set(0, 1.425, -1.15);
+    chuteTower.castShadow = true;
+    group.add(chuteTower);
+
+    const overheadDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.95, 16), stainless);
+    overheadDuct.position.set(0, 3.25, -1.15);
+    group.add(overheadDuct);
+
+    // Main Carding Enclosed Chassis + Side Petrol-Teal Safety Doors (贴近真实梳棉机钣金造型)
+    const lowerBase = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.35, 2.15), lightCabinet);
+    lowerBase.position.set(0, 0.675, 0.05);
+    lowerBase.castShadow = true;
+    lowerBase.receiveShadow = true;
+    group.add(lowerBase);
+
+    const sideDoor = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.98, 1.62), tealIndustrial);
+    sideDoor.position.set(0, 0.76, 0.08);
+    group.add(sideDoor);
+
+    // Signature Arched Main Cylinder Hood (锡林与盖板圆弧顶罩)
+    const cylinderHood = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 2.32, 26, 1, false, 0, Math.PI), lightCabinet);
+    cylinderHood.rotation.z = Math.PI / 2;
+    cylinderHood.rotation.y = Math.PI / 2;
+    cylinderHood.position.set(0, 1.35, -0.02);
+    cylinderHood.castShadow = true;
+    group.add(cylinderHood);
+
+    // Front Doffer & Sliver Web Calender Apron + Inspection Window
+    const frontApron = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.15, 0.56), tealIndustrial);
+    frontApron.position.set(0, 0.82, 1.25);
+    frontApron.castShadow = true;
+    group.add(frontApron);
+
+    const viewWindow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 0.05), glassMat);
+    viewWindow.position.set(-0.25, 1.26, 1.53);
+    viewWindow.rotation.x = -0.22;
+    group.add(viewWindow);
+
+    const hmiScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.24, 0.05),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    hmiScreen.position.set(0.76, 1.28, 1.54);
+    group.add(hmiScreen);
+
+    // Front Rotary Coiler Column & Overhead Coiler Head (前部高架圈条器，位于 z = +2.35 -> 世界坐标 z = -5.05)
+    const coilerPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 1.58, 18), darkFrame);
+    coilerPillar.position.set(-0.62, 0.79, 2.02);
+    coilerPillar.castShadow = true;
+    group.add(coilerPillar);
+
+    const coilerCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.20, 0.88), lightCabinet);
+    coilerCanopy.position.set(-0.18, 1.52, 2.25);
+    coilerCanopy.castShadow = true;
+    group.add(coilerCanopy);
+
+    const coilerHeadDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.22, 24), stainless);
+    coilerHeadDrum.position.set(0, 1.38, 2.35);
+    group.add(coilerHeadDrum);
+
+    // Spinning Coiler Disc + Live Cotton Sliver Web feeding down into the Sliver Can!
+    const coilerDisc = new THREE.Group();
+    coilerDisc.position.set(0, 1.26, 2.35);
+    const discPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.03, 20), darkFrame);
+    const eccentricNozzle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.08, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    eccentricNozzle.position.set(0.14, -0.04, 0);
+    coilerDisc.add(discPlate, eccentricNozzle);
+    group.add(coilerDisc);
+
+    // Sliver Ribbon bridging from Carding Doffer Trumpet into Coiler Top
+    const webBridge = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.032, 0.92, 10),
+      new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+    );
+    webBridge.rotation.x = Math.PI / 2 - 0.28;
+    webBridge.position.set(0, 1.48, 1.86);
+    group.add(webBridge);
+
+    // Vertical sliver strand dropping into the active sliver can
+    const sliverStrand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, 0.55, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    sliverStrand.position.set(0.08, 1.02, 2.35);
+    group.add(sliverStrand);
+
+    // Floor Rotary Turntable Plate under active sliver can
+    const turntable = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.03, 24), stainless);
+    turntable.position.set(0, 0.015, 2.35);
+    group.add(turntable);
+
+    // Active Sliver Can with Dynamic Rising Cotton Coil!
+    const activeCanGroup = new THREE.Group();
+    activeCanGroup.position.set(0, 0.02, 2.35);
+    const emptyShell = buildSliverCanMesh('122', false);
+    activeCanGroup.add(emptyShell);
+
+    const cottonRisingMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.302, 0.302, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfafcff, roughness: 0.92 })
+    );
+    cottonRisingMesh.position.y = 0.85;
+    activeCanGroup.add(cottonRisingMesh);
+
+    const cottonTopCoil = new THREE.Mesh(
+      new THREE.TorusGeometry(0.16, 0.08, 10, 22),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 })
+    );
+    cottonTopCoil.rotation.x = Math.PI / 2;
+    cottonTopCoil.position.y = 0.92;
+    activeCanGroup.add(cottonTopCoil);
+
+    group.add(activeCanGroup);
+
+    // Industrial 3-Stack Signal Tower Lamp (满桶信号联动灯塔)
+    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 10), stainless);
+    lampPole.position.set(0.95, 2.02, 1.15);
+    group.add(lampPole);
+
+    const towerLightMat = new THREE.MeshBasicMaterial({ color: 0x5b93f5 });
+    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.24, 16), towerLightMat);
+    lampHead.position.set(0.95, 2.32, 1.15);
+    group.add(lampHead);
+
+    this.cardingUnit.coilerDisc = coilerDisc;
+    this.cardingUnit.sliverStrand = sliverStrand;
+    this.cardingUnit.activeCanGroup = activeCanGroup;
+    this.cardingUnit.cottonRisingMesh = cottonRisingMesh;
+    this.cardingUnit.cottonTopCoil = cottonTopCoil;
+    this.cardingUnit.towerLightMat = towerLightMat;
+
+    this.scene.add(group);
+  }
+
+  /* 1B. Realistic Drawing Frame (并条机: 牵伸主机头 + 高架导条架 + 6只喂入条桶与白色棉条牵引) */
+  buildRealisticDrawingFrame(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+
+    const greenMachine = new THREE.MeshStandardMaterial({ color: 0x2c554c, roughness: 0.38, metalness: 0.40 });
+    const lightHood = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.30, metalness: 0.28 });
+    const stainless = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.85 });
+    const cottonMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+    // Rear Drafting Headstock (并条高速牵伸主机头)
+    const headBase = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.55, 1.35), greenMachine);
+    headBase.position.set(0, 0.775, -0.88);
+    headBase.castShadow = true;
+    headBase.receiveShadow = true;
+    group.add(headBase);
+
+    const draftingCover = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.46, 1.12), lightHood);
+    draftingCover.position.set(0, 1.72, -0.85);
+    draftingCover.castShadow = true;
+    group.add(draftingCover);
+
+    const hmi = new THREE.Mesh(
+      new THREE.BoxGeometry(0.30, 0.22, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    hmi.position.set(0.82, 1.32, -0.19);
+    group.add(hmi);
+
+    // Overhead Stainless Power Creel Table (高架导条罗拉架，贴合真实并条机喂入区!)
+    const creelBeam = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 2.75), stainless);
+    creelBeam.position.set(0, 1.78, 0.55);
+    group.add(creelBeam);
+
+    for (const pz of [0.1, 1.65]) {
+      for (const px of [-0.84, 0.84]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.78, 10), stainless);
+        post.position.set(px, 0.89, pz);
         group.add(post);
       }
     }
 
-    for (const by of [0.18, 1.45, 2.72]) {
-      for (const bz of [-0.9, 0.9]) {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.09, 0.08), beamMat);
-        beam.position.set(0, by, bz);
-        group.add(beam);
-      }
-      for (const px of [-1.48, 0, 1.48]) {
-        if (by === 2.72 && px === 0) continue;
-        const p = buildPalletMesh(variant);
-        p.scale.setScalar(0.88);
-        p.position.set(px, by + 0.04, 0);
-        group.add(p);
-      }
+    // 5 Fed Sliver Cans under Creel + 1 Open Feed Bay at front-right for Robot Delivery!
+    const feedSlots = [
+      [-0.48, 0.15, '101'], [0.48, 0.15, '102'],
+      [-0.48, 0.98, '103'], [0.48, 0.98, '104'],
+      [-0.48, 1.80, '105'],
+    ];
+    for (const [fx, fz, code] of feedSlots) {
+      const can = buildSliverCanMesh(code, true);
+      can.position.set(fx, 0, fz);
+      group.add(can);
+
+      // Visible white cotton sliver rising from can up to creel guide roller and into drafting head!
+      const riseStrand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 8), cottonMat);
+      riseStrand.position.set(fx, 1.42, fz);
+      group.add(riseStrand);
+
+      const horizStrand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.016, fz + 0.65, 8),
+        cottonMat
+      );
+      horizStrand.rotation.x = Math.PI / 2;
+      horizStrand.position.set(fx * 0.6, 1.83, (fz - 0.65) / 2);
+      group.add(horizStrand);
+    }
+
+    this.scene.add(group);
+  }
+
+  /* 1C. Sliver Can Buffer Zone (S2 条桶暂存区: 满桶与空桶分类暂存) */
+  buildSliverBufferZone(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+
+    const bufferCans = [
+      [-1.15, -0.22, '118', true],
+      [-0.38, -0.18, '119', true],
+      [0.42, -0.24, '086', false],
+      [1.18, -0.16, '087', false],
+      [-0.78, 0.56, '125', true],
+      [0.78, 0.56, '090', false],
+    ];
+    for (const [bx, bz, code, isFull] of bufferCans) {
+      const can = buildSliverCanMesh(code, isFull);
+      can.position.set(bx, 0, bz);
+      group.add(can);
     }
     this.scene.add(group);
   }
 
-  /* Authentic Green Textile Carding Machine (梳棉机 — inspired by image37.png!) */
-  buildCardingMachine(cx, cz) {
+  /* Standby Dock S0 for 抱桶智行机器人 */
+  buildStandbyDock(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0.015, cz);
+
+    const pad = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 1.45).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xff5a26, transparent: true, opacity: 0.08 })
+    );
+    group.add(pad);
+
+    const border = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.74, 0.02, -0.74),
+        new THREE.Vector3(0.74, 0.02, -0.74),
+        new THREE.Vector3(0.74, 0.02, 0.74),
+        new THREE.Vector3(-0.74, 0.02, 0.74),
+      ]),
+      new THREE.LineBasicMaterial({ color: 0xff5a26, transparent: true, opacity: 0.36 })
+    );
+    group.add(border);
+    this.scene.add(group);
+  }
+
+  /* 2A. Realistic Roving Frame (粗纱机: 车头传动箱 + 上悬锭龙筋 + 16锭粗纱翼锭与粗纱卷装) */
+  buildRealisticRovingFrame(cx, cz) {
     const group = new THREE.Group();
     group.position.set(cx, 0, cz);
-    const greenHousing = new THREE.MeshStandardMaterial({ color: 0x28303f, roughness: 0.38, metalness: 0.48 });
-    const brushedMetal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.72 });
 
-    const mainBody = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.95, 2.0), greenHousing);
-    mainBody.position.y = 0.98;
-    mainBody.castShadow = true;
-    mainBody.receiveShadow = true;
-    group.add(mainBody);
+    const bodySlate = new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.38, metalness: 0.48 });
+    const creamPanel = new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.32, metalness: 0.25 });
+    const flyerMetal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.80 });
+    const rovingYarn = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.88 });
 
-    const drumHood = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 3.8, 24), greenHousing);
-    drumHood.rotation.z = Math.PI / 2;
-    drumHood.position.set(0, 1.85, -0.1);
-    group.add(drumHood);
+    // Left Headstock Cabinet (粗纱机车头电控箱)
+    const headstock = new THREE.Mesh(new THREE.BoxGeometry(1.10, 1.92, 1.68), creamPanel);
+    headstock.position.set(-2.05, 0.96, 0);
+    headstock.castShadow = true;
+    group.add(headstock);
 
-    // Coiler head + inclined steel ramp in front
-    for (const sx of [-1.1, 1.1]) {
-      const coiler = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.45, 20), brushedMetal);
-      coiler.position.set(sx, 0.75, 1.12);
-      group.add(coiler);
+    // Lower Bobbin Rail & Drafting Bed
+    const lowerBed = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.72, 1.48), bodySlate);
+    lowerBed.position.set(0.48, 0.36, 0);
+    lowerBed.castShadow = true;
+    group.add(lowerBed);
 
-      const can = buildSliverCanMesh('122');
-      can.position.set(sx, 0, 1.12);
+    // Upper Overhanging Flyer Rail (悬锭粗纱上龙筋)
+    const upperBeam = new THREE.Mesh(new THREE.BoxGeometry(4.05, 0.34, 1.32), creamPanel);
+    upperBeam.position.set(0.48, 1.78, 0);
+    upperBeam.castShadow = true;
+    group.add(upperBeam);
+
+    // 2 Rows of Suspended Flyers & Plump White Roving Bobbins (粗纱锭翼与粗纱卷)
+    for (let sx = -1.25; sx <= 2.20; sx += 0.38) {
+      for (const sz of [-0.42, 0.42]) {
+        const bobbin = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.36, 12), rovingYarn);
+        bobbin.position.set(sx, 1.02, sz);
+        group.add(bobbin);
+
+        const flyer = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.14, 10, 1, true), flyerMetal);
+        flyer.position.set(sx, 1.36, sz);
+        group.add(flyer);
+      }
+    }
+
+    // Back-side sliver cans feeding the Roving Frame
+    for (const bx of [-0.9, 0.1, 1.1, 2.0]) {
+      const can = buildSliverCanMesh('201', true, '#dfe7f2');
+      can.scale.setScalar(0.86);
+      can.position.set(bx, 0, -1.02);
       group.add(can);
     }
 
-    // Status signal tower
-    const beacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.06, 0.28, 14),
-      new THREE.MeshBasicMaterial({ color: 0x60a5fa })
+    this.scene.add(group);
+  }
+
+  /* 2B. Cross-Section Sliver Buffer & Auto-Charging Station (条桶缓存区 + 自动回充桩) */
+  buildCrossSectionBufferAndCharger(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+
+    // Staged Roving & Spinning Sliver Cans
+    for (const [bx, bz, code] of [[-0.85, -0.18, '208'], [0.0, -0.18, '209'], [0.85, -0.18, '210'], [-0.42, 0.55, '211'], [0.42, 0.55, '212']]) {
+      const can = buildSliverCanMesh(code, true, '#dfe7f2');
+      can.scale.setScalar(0.92);
+      can.position.set(bx, 0, bz);
+      group.add(can);
+    }
+
+    // Industrial Auto-Charging Dock (自动回充桩) at left side
+    const charger = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 1.05, 0.48),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.60 })
     );
-    beacon.position.set(1.75, 2.52, 0.6);
-    group.add(beacon);
+    charger.position.set(-1.78, 0.525, 0.1);
+    charger.castShadow = true;
+    group.add(charger);
+
+    const chargeLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.06, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    chargeLed.position.set(-1.78, 0.88, -0.15);
+    group.add(chargeLed);
 
     this.scene.add(group);
   }
 
-  /* Drawing Frame Machine (并条机) */
-  buildDrawingMachine(cx, cz) {
+  /* 2C. Realistic Vortex / Rotor Spinning Machine (涡流纺/气流纺机: 12组纺纱单元 + 顶置卷装纱 + 下喂入条桶) */
+  buildRealisticVortexSpinningMachine(cx, cz) {
     const group = new THREE.Group();
     group.position.set(cx, 0, cz);
-    const slateHousing = new THREE.MeshStandardMaterial({ color: 0x263548, roughness: 0.38, metalness: 0.48 });
-    const tealTrim = new THREE.MeshStandardMaterial({ color: 0x3b4b66, roughness: 0.35, metalness: 0.5 });
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.65, 1.85), slateHousing);
-    body.position.y = 0.83;
-    body.castShadow = true;
-    group.add(body);
+    const darkCabinet = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.55 });
+    const silverModule = new THREE.MeshStandardMaterial({ color: 0xdbe4f0, roughness: 0.30, metalness: 0.32 });
+    const yarnConeMat = new THREE.MeshStandardMaterial({ color: 0xfafcff, roughness: 0.88 });
 
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(4.14, 0.22, 1.89), tealTrim);
-    trim.position.y = 1.54;
-    group.add(trim);
+    const mainCore = new THREE.Mesh(new THREE.BoxGeometry(4.95, 1.92, 1.65), darkCabinet);
+    mainCore.position.y = 0.96;
+    mainCore.castShadow = true;
+    group.add(mainCore);
 
-    // Sliver guide overhead creel
-    const creel = new THREE.Mesh(
-      new THREE.BoxGeometry(3.6, 0.08, 1.4),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 })
-    );
-    creel.position.set(0, 2.2, 0.25);
-    group.add(creel);
+    // Modular Vortex Spinning Units along front (-Z facing main corridor)
+    for (let sx = -1.95; sx <= 1.95; sx += 0.39) {
+      const bay = new THREE.Mesh(new THREE.BoxGeometry(0.31, 1.18, 0.14), silverModule);
+      bay.position.set(sx, 0.96, -0.86);
+      group.add(bay);
 
-    this.scene.add(group);
-  }
-
-  /* Vortex Spinning Machine (涡流纺/细纱机) */
-  buildVortexSpinningMachine(cx, cz) {
-    const group = new THREE.Group();
-    group.position.set(cx, 0, cz);
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.55 });
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.32, metalness: 0.25 });
-
-    const core = new THREE.Mesh(new THREE.BoxGeometry(5.1, 1.85, 1.9), frameMat);
-    core.position.y = 0.93;
-    core.castShadow = true;
-    group.add(core);
-
-    // Glowing spindle status strip along front face
-    for (let sx = -2.1; sx <= 2.1; sx += 0.42) {
-      const unit = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.12), panelMat);
-      unit.position.set(sx, 0.98, -0.96);
-      group.add(unit);
+      // Upper cylindrical/cheese yarn package per spinning unit
+      const pkg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 14), yarnConeMat);
+      pkg.rotation.z = Math.PI / 2;
+      pkg.position.set(sx, 1.72, -0.68);
+      group.add(pkg);
 
       const led = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.05, 0.04),
+        new THREE.BoxGeometry(0.16, 0.04, 0.03),
         new THREE.MeshBasicMaterial({ color: 0x60a5fa })
       );
-      led.position.set(sx, 1.62, -0.98);
+      led.position.set(sx, 1.96, -0.84);
       group.add(led);
     }
+
+    // Small sliver cans tucked under spinning bays
+    for (let cxOff = -1.6; cxOff <= 1.6; cxOff += 0.8) {
+      const miniCan = buildSliverCanMesh('302', true, '#e8e3d5');
+      miniCan.scale.set(0.66, 0.72, 0.66);
+      miniCan.position.set(cxOff, 0, -1.06);
+      group.add(miniCan);
+    }
+
     this.scene.add(group);
   }
 
-  /* Outbound Heavy Box Truck at Loading Dock */
-  buildOutboundTruck(cx, cz) {
+  /* 3A. Realistic Ring Spinning Frame (环锭细纱机: 顶置吊锭粗纱 + 倾斜牵伸区 + 密集细纱管纱阵列 + 集体落纱输送位) */
+  buildRealisticRingSpinningFrame(cx, cz) {
     const group = new THREE.Group();
     group.position.set(cx, 0, cz);
 
-    const trailerMat = new THREE.MeshStandardMaterial({ color: 0xdbe4f0, roughness: 0.38, metalness: 0.35 });
-    const cabMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.6 });
-    const dockBumperMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+    const frameGreen = new THREE.MeshStandardMaterial({ color: 0x243b4a, roughness: 0.38, metalness: 0.45 });
+    const lightCreel = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.30, metalness: 0.28 });
+    const spindleRailMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.75 });
+    const yarnMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 });
+    const tubeTipMat = new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.4 });
 
-    // Open-back container walls (facing -X toward warehouse floor)
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.16, 2.3), cabMat);
-    floor.position.set(-0.2, 0.55, 0);
-    group.add(floor);
-
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 2.3), trailerMat);
-    roof.position.set(-0.2, 2.55, 0);
-    group.add(roof);
-
-    for (const sz of [-1.1, 1.1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.0, 0.08), trailerMat);
-      wall.position.set(-0.2, 1.55, sz);
-      wall.castShadow = true;
-      group.add(wall);
+    // Left & Right End Gear / Suction Cabinets
+    for (const ex of [-2.82, 2.82]) {
+      const endBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.72, 1.48), lightCreel);
+      endBox.position.set(ex, 0.86, 0);
+      endBox.castShadow = true;
+      group.add(endBox);
     }
 
-    // Truck cab at +X
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 2.15), cabMat);
-    cab.position.set(1.85, 1.25, 0);
-    cab.castShadow = true;
-    group.add(cab);
+    // Narrow Central Ring Spinning Bed
+    const centerBed = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.78, 1.12), frameGreen);
+    centerBed.position.set(0, 0.39, 0);
+    centerBed.castShadow = true;
+    group.add(centerBed);
 
-    // Yellow safety bollards flanking dock entrance
-    for (const bz of [-1.35, 1.35]) {
-      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 14), dockBumperMat);
-      bollard.position.set(-1.72, 0.48, bz);
-      group.add(bollard);
+    // Overhead Umbrella Roving Creel Canopy (细纱机顶置粗纱吊锭架)
+    const topCanopy = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.10, 1.28), lightCreel);
+    topCanopy.position.set(0, 1.92, 0);
+    group.add(topCanopy);
+
+    // Hanging Roving Bobbins (上部吊挂粗纱) + Lower Dense Rows of Ring Cops (下部环锭细纱管纱)
+    for (let sx = -2.25; sx <= 2.25; sx += 0.25) {
+      // Top hanging roving package
+      const roving = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.28, 10), yarnMat);
+      roving.position.set(sx, 1.62, (sx % 0.5 === 0) ? -0.26 : 0.26);
+      group.add(roving);
+
+      // Front & Back Ring Spindle Cops (细纱锭位管纱)
+      for (const sz of [-0.62, 0.62]) {
+        const cop = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.19, 10), yarnMat);
+        cop.position.set(sx, 0.92, sz);
+        group.add(cop);
+
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.05, 8), tubeTipMat);
+        tip.position.set(sx, 1.03, sz);
+        group.add(tip);
+      }
     }
 
-    // Loading ramp lip
-    const ramp = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 2.1), dockBumperMat);
-    ramp.position.set(-1.95, 0.07, 0);
-    ramp.rotation.z = 0.12;
-    group.add(ramp);
+    // Front Collective Doffing Peg-Tray Conveyor (前侧落纱输送与空管存放对接台)
+    const doffShelf = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.52, 0.54), spindleRailMat);
+    doffShelf.position.set(-0.95, 0.26, 0.98);
+    group.add(doffShelf);
+
+    const doffBatch = buildYarnCopBatchMesh('full');
+    doffBatch.position.set(-0.95, 0.52, 0.98);
+    group.add(doffBatch);
+
+    this.scene.add(group);
+  }
+
+  /* 3B. Empty Tube Recycling Bay (W3 空管回收区: 空纱管周转箱与滑道) */
+  buildEmptyTubeRecyclingBay(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.65 });
+    const binMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.2 });
+
+    const table = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.58, 1.25), rackMat);
+    table.position.y = 0.29;
+    table.castShadow = true;
+    group.add(table);
+
+    for (const bx of [-0.52, 0.52]) {
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.28, 0.92), binMat);
+      bin.position.set(bx, 0.72, 0);
+      group.add(bin);
+
+      const emptyBatch = buildYarnCopBatchMesh('empty');
+      emptyBatch.position.set(bx, 0.62, 0);
+      group.add(emptyBatch);
+    }
+
+    this.scene.add(group);
+  }
+
+  /* 3C. Realistic Automatic Cone Winder (自动络筒机: 顶置吹吸风道 + 12锭单锭电清卷绕头 + 大宝塔筒子纱 + 下部喂纱槽) */
+  buildRealisticAutoConeWinder(cx, cz) {
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+
+    const bodyDark = new THREE.MeshStandardMaterial({ color: 0x1a2433, roughness: 0.36, metalness: 0.55 });
+    const headWhite = new THREE.MeshStandardMaterial({ color: 0xe8edf5, roughness: 0.28, metalness: 0.26 });
+    const accentTeal = new THREE.MeshStandardMaterial({ color: 0x2b5876, roughness: 0.35, metalness: 0.45 });
+    const coneYarnMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.90 });
+
+    // Main Winder Chassis
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.85, 1.88, 1.56), bodyDark);
+    chassis.position.y = 0.94;
+    chassis.castShadow = true;
+    group.add(chassis);
+
+    // Overhead Traveling Blower Rail (自动络筒机标志性顶置巡回吹吸清洁风道)
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(4.95, 0.22, 0.68), accentTeal);
+    topRail.position.set(0, 2.24, -0.15);
+    group.add(topRail);
+
+    // 11 Modular Winding Heads + Conical Yarn Packages (大宝塔筒子纱) + Lower Bobbin Feed Pockets
+    for (let wx = -1.90; wx <= 1.90; wx += 0.38) {
+      const windingUnit = new THREE.Mesh(new THREE.BoxGeometry(0.31, 1.32, 0.22), headWhite);
+      windingUnit.position.set(wx, 1.06, -0.82);
+      group.add(windingUnit);
+
+      // Iconic Conical Cheese/Cone Package (宝塔筒子纱) on top cradle
+      const conePkg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.125, 0.19, 16), coneYarnMat);
+      conePkg.rotation.z = Math.PI / 2;
+      conePkg.position.set(wx, 1.86, -0.76);
+      group.add(conePkg);
+
+      // Lower yarn cop in feed pocket
+      const feedCop = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.030, 0.16, 8), coneYarnMat);
+      feedCop.position.set(wx, 0.34, -0.94);
+      group.add(feedCop);
+    }
+
+    // Front Feed Magazine Docking Table
+    const feedHopper = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.54, 0.48), accentTeal);
+    feedHopper.position.set(0, 0.27, -1.06);
+    group.add(feedHopper);
 
     this.scene.add(group);
   }
@@ -1245,12 +1658,12 @@ export class VirtualTextileFactory {
     const group = new THREE.Group();
     group.position.set(def.x, 0.015, def.z);
 
-    const padGeo = new THREE.PlaneGeometry(1.65, 1.65);
+    const padGeo = new THREE.PlaneGeometry(1.45, 1.25);
     padGeo.rotateX(-Math.PI / 2);
     const padMat = new THREE.MeshBasicMaterial({
       color: 0x5b93f5,
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.09,
     });
     const pad = new THREE.Mesh(padGeo, padMat);
     pad.userData = { stationId: def.id };
@@ -1258,34 +1671,21 @@ export class VirtualTextileFactory {
 
     const border = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-0.84, 0.02, -0.84),
-        new THREE.Vector3(0.84, 0.02, -0.84),
-        new THREE.Vector3(0.84, 0.02, 0.84),
-        new THREE.Vector3(-0.84, 0.02, 0.84),
+        new THREE.Vector3(-0.74, 0.02, -0.64),
+        new THREE.Vector3(0.74, 0.02, -0.64),
+        new THREE.Vector3(0.74, 0.02, 0.64),
+        new THREE.Vector3(-0.74, 0.02, 0.64),
       ]),
-      new THREE.LineBasicMaterial({ color: 0x5b93f5, transparent: true, opacity: 0.48 })
+      new THREE.LineBasicMaterial({ color: 0x5b93f5, transparent: true, opacity: 0.38 })
     );
     group.add(border);
-
-    // Waiting cargo visual at source stations
-    let cargoProp = null;
-    if (['A1', 'B1', 'B4', 'C1'].includes(def.id)) {
-      cargoProp = this.createCargoByType(def.cargoType);
-      cargoProp.position.set(0, 0, 0);
-      if (def.id === 'B1' || def.id === 'B4') {
-        // Slight semi-structured offset/angle to highlight Embodied AI!
-        cargoProp.rotation.y = 0.42;
-      }
-      group.add(cargoProp);
-    }
 
     this.scene.add(group);
 
     // Floating HTML spatial badge (pointer-events: none so it NEVER blocks 3D dragging!)
-    const shortMap = { A1: '卸货', A2: '原料', B1: '梳棉', B2: '并条', B3: '细纱', B4: '暂存', C1: '成品', C2: '装车' };
     const el = document.createElement('div');
     el.className = 'spatial-pin';
-    el.innerHTML = `<span class="pin-code">${def.id}</span><span class="pin-full">${def.name}</span><span class="pin-short">${shortMap[def.id] || def.name}</span>`;
+    el.innerHTML = `<span class="pin-code">${def.id}</span><span class="pin-full">${def.name}</span><span class="pin-short">${def.short}</span>`;
     this.labelsLayer.appendChild(el);
 
     const stationObj = {
@@ -1293,77 +1693,92 @@ export class VirtualTextileFactory {
       group,
       pad,
       border,
-      cargoProp,
       pinEl: el,
+      fullSpan: el.querySelector('.pin-full'),
+      shortSpan: el.querySelector('.pin-short'),
       screenX: -999,
       screenY: -999,
-      worldAnchor: new THREE.Vector3(def.x, 1.55, def.z),
+      worldAnchor: new THREE.Vector3(def.pinX ?? def.x, def.pinY ?? 1.55, def.pinZ ?? def.z),
     };
     this.stations.set(def.id, stationObj);
     this.spatialLabels.push(stationObj);
   }
 
   createCargoByType(type) {
-    if (type === 'sliver') return buildSliverCanMesh('122');
-    if (type === 'trolley') return buildBobbinTrolleyMesh();
-    if (type === 'cotton') return buildPalletMesh('cotton');
-    return buildPalletMesh('carton');
+    if (type === 'sliver_empty') return buildSliverCanMesh('088', false);
+    if (type === 'dorsal_cans') return buildDorsalDualCansMesh();
+    if (type === 'yarn_cops_full') return buildYarnCopBatchMesh('full');
+    if (type === 'yarn_tubes_empty') return buildYarnCopBatchMesh('empty');
+    return buildSliverCanMesh('122', true);
   }
 
+  /* ==========================================================================
+     THREE OFFICIAL ROBOTS FLEET ("一脑多形 · 在线机组")
+     ========================================================================== */
   buildFleet() {
     const specs = [
       {
-        id: 'YZ-C100',
-        name: '具身条桶抱夹机器人',
-        role: '梳棉/并条 半结构化转运',
-        speed: 3.7,
-        cargoType: 'sliver',
-        startX: -4.6,
-        startZ: -1.1,
-        builder: buildSliverRobotMesh,
+        id: 'YZ-B100',
+        name: '抱桶智行机器人',
+        role: '抱夹式 · 梳棉条桶',
+        speed: 3.6,
+        cargoType: 'sliver_full',
+        standbyX: -10.2,
+        standbyZ: 4.8,
+        startX: -10.2,
+        startZ: 4.8,
+        startYaw: Math.PI,
+        builder: buildClampSliverRobotMesh,
       },
       {
-        id: 'YZ-W200',
-        name: '双翼潜伏全向AMR',
-        role: '细纱/涡流纺 纱管柔性配送',
-        speed: 4.1,
-        cargoType: 'trolley',
-        startX: -1.4,
-        startZ: 1.4,
-        builder: buildWingAmrMesh,
+        id: 'YZ-D200',
+        name: '背桶智运机器人',
+        role: '背负式 · 涡流纺/气流纺/粗纱机条桶',
+        speed: 4.0,
+        cargoType: 'dorsal_cans',
+        standbyX: -3.8,
+        standbyZ: 0.4,
+        startX: -3.8,
+        startZ: 0.4,
+        startYaw: 0,
+        builder: buildDorsalSliverRobotMesh,
       },
       {
-        id: 'YZ-F300',
-        name: 'Ⅲ类无人平衡重叉车',
-        role: '原棉入库 / 成品自动装车',
-        speed: 3.4,
-        cargoType: 'cotton',
-        startX: -9.6,
+        id: 'YZ-G300',
+        name: '管纱智送机器人',
+        role: '环锭细纱机、自动络筒机 · 管纱搬运',
+        speed: 3.9,
+        cargoType: 'yarn_cops_full',
+        standbyX: 9.2,
+        standbyZ: 0.2,
+        startX: 9.2,
         startZ: 0.2,
-        builder: buildForkliftMesh,
+        startYaw: Math.PI,
+        builder: buildBobbinShuttleRobotMesh,
       },
     ];
 
     for (const sp of specs) {
       const rig = sp.builder();
       rig.root.position.set(sp.startX, 0, sp.startZ);
+      rig.root.rotation.y = sp.startYaw || 0;
       rig.root.userData = { robotId: sp.id };
       rig.root.traverse((child) => {
         if (child.isMesh) child.userData.robotId = sp.id;
       });
       rig.setGrip(0.85, 0);
 
-      // Glowing selection halo under robot
-      const haloGeo = new THREE.RingGeometry(0.76, 0.92, 36);
+      // Subtle selection halo directly beneath robot chassis (NOT a floor path line)
+      const haloGeo = new THREE.RingGeometry(0.76, 0.90, 36);
       haloGeo.rotateX(-Math.PI / 2);
       const haloMat = new THREE.MeshBasicMaterial({
         color: 0xff5a26,
         transparent: true,
-        opacity: sp.id === this.selectedRobotId ? 0.90 : 0.0,
+        opacity: sp.id === this.selectedRobotId ? 0.86 : 0.0,
         side: THREE.DoubleSide,
       });
       const halo = new THREE.Mesh(haloGeo, haloMat);
-      halo.position.y = 0.03;
+      halo.position.y = 0.025;
       rig.root.add(halo);
 
       this.scene.add(rig.root);
@@ -1372,20 +1787,21 @@ export class VirtualTextileFactory {
         ...sp,
         rig,
         halo,
-        state: 'IDLE', // IDLE | SENSING | MOVING | CLAMPING | UNLOADING
+        state: 'IDLE', // IDLE | MOVING | CLAMPING | UNLOADING
         aiStage: 1,    // 1:实时感知 2:逻辑推理 3:自主决策 4:独立执行
-        statusText: '待命 · 实时环境感知中',
-        battery: sp.id === 'YZ-C100' ? 96 : sp.id === 'YZ-W200' ? 92 : 89,
+        statusText: sp.id === 'YZ-B100' ? '待命点候命 · 监听梳棉满桶信号' : '感知待命 · MES 联动在线',
+        battery: sp.id === 'YZ-B100' ? 96 : sp.id === 'YZ-D200' ? 93 : 91,
         carryingMesh: null,
+        carryingType: null,
         queue: [],
         activeCurve: null,
         curvePoints: [],
         curveLength: 0,
         travelDist: 0,
-        pathLine: null,
         actionTimer: 0,
-        actionDuration: 0.9,
+        actionDuration: 0.95,
         targetStationId: null,
+        cycleToggle: 0,
       };
       this.robots.push(robot);
     }
@@ -1394,14 +1810,14 @@ export class VirtualTextileFactory {
   }
 
   /* ==========================================================================
-     ROBOT DISPATCH, MISSIONS & DYNAMIC OBSTACLE AVOIDANCE
+     ROBOT DISPATCH, FULL-CAN CARDING AUTOMATION & OBSTACLE AVOIDANCE
      ========================================================================== */
   selectRobot(robotId) {
     this.selectedRobotId = robotId;
     for (const r of this.robots) {
-      r.halo.material.opacity = r.id === robotId ? 0.88 : 0.0;
+      r.halo.material.opacity = r.id === robotId ? 0.86 : 0.0;
     }
-    this.sfx.playTone(620, 0.06, 'sine', 0.025);
+    this.sfx.playTone(620, 0.06, 'sine', 0.022);
     this.emitHudState();
   }
 
@@ -1409,115 +1825,304 @@ export class VirtualTextileFactory {
     return this.robots.find((r) => r.id === this.selectedRobotId) || this.robots[0];
   }
 
-  runPresetMission(missionKey) {
-    this.sfx.dispatch();
-    if (missionKey === 'inbound') {
-      this.selectRobot('YZ-F300');
-      this.assignTransportJob('YZ-F300', 'A1', 'A2', 'cotton', '原棉托盘卸货入库');
-    } else if (missionKey === 'sliver') {
-      this.selectRobot('YZ-C100');
-      this.assignTransportJob('YZ-C100', 'B1', 'B2', 'sliver', '梳棉→并条 条桶转运');
-    } else if (missionKey === 'bobbin') {
-      this.selectRobot('YZ-W200');
-      this.assignTransportJob('YZ-W200', 'B4', 'B3', 'trolley', '细纱纱管车柔性配送');
-    } else if (missionKey === 'outbound') {
-      this.selectRobot('YZ-F300');
-      this.assignTransportJob('YZ-F300', 'C1', 'C2', 'carton', '成品纱箱自动装车');
-    }
-  }
-
-  assignTransportJob(robotId, fromId, toId, cargoType, label) {
-    const robot = this.robots.find((r) => r.id === robotId);
-    const fromSt = this.stations.get(fromId);
-    const toSt = this.stations.get(toId);
-    if (!robot || !fromSt || !toSt) return;
-
-    // Clear any existing carried mesh cleanly if interrupted mid-task
+  clearRobotCarriedCargo(robot) {
     if (robot.carryingMesh) {
       robot.rig.cargoMount.remove(robot.carryingMesh);
       robot.carryingMesh = null;
+      robot.carryingType = null;
     }
+  }
 
-    robot.queue = [
-      { type: 'GOTO', x: fromSt.x, z: fromSt.z + (fromSt.z < 0 ? 1.05 : -1.05), lookX: fromSt.x, lookZ: fromSt.z, stationId: fromId, desc: `前往 ${fromId} ${fromSt.name}` },
-      { type: 'PICKUP', stationId: fromId, cargoType, desc: `视觉对位抱夹 · ${fromSt.name}` },
-      { type: 'GOTO', x: toSt.x, z: toSt.z + (toSt.z < 0 ? 1.05 : -1.05), lookX: toSt.x, lookZ: toSt.z, stationId: toId, desc: `转运至 ${toId} ${toSt.name}` },
-      { type: 'DROPOFF', stationId: toId, cargoType, label, desc: `精准落位 · ${toSt.name}` },
+  /* Core Requirement 2: 梳棉机—并条机动画：满桶后机器人自动前往搬运 + 空桶回送 + 自动返回待命点 */
+  dispatchCardingFullCanCycle(isManualTrigger = false) {
+    const b100 = this.robots.find((r) => r.id === 'YZ-B100');
+    const s1 = this.stations.get('S1');
+    const s3 = this.stations.get('S3');
+    if (!b100 || !s1 || !s3) return;
+
+    this.clearRobotCarriedCargo(b100);
+    this.cardingUnit.fillProgress = 1.0;
+    this.cardingUnit.state = 'IN_TRANSIT';
+
+    b100.queue = [
+      {
+        type: 'GOTO',
+        x: s1.dockX,
+        z: s1.dockZ,
+        lookX: s1.lookX,
+        lookZ: s1.lookZ,
+        stationId: 'S1',
+        desc: '梳棉满桶触发 · 前往 S1 落桶位',
+      },
+      {
+        type: 'PICKUP',
+        stationId: 'S1',
+        cargoType: 'sliver_full',
+        onPickupHook: 'TAKE_CARDING_FULL_CAN',
+        desc: '环抱桶身 · 力控离地抱起满桶',
+      },
+      {
+        type: 'GOTO',
+        x: s3.dockX,
+        z: s3.dockZ,
+        lookX: s3.lookX,
+        lookZ: s3.lookZ,
+        stationId: 'S3',
+        desc: '离地转运满桶 → S3 并条机喂入位',
+      },
+      {
+        type: 'DROPOFF',
+        stationId: 'S3',
+        cargoType: 'sliver_full',
+        label: '梳棉满桶送达并条机喂入位',
+        desc: '定点对接 · 卸放满桶至并条喂入位',
+      },
+      {
+        type: 'PICKUP',
+        stationId: 'S3',
+        cargoType: 'sliver_empty',
+        duration: 0.72,
+        desc: '同步提取空桶 · 准备回送梳棉机',
+      },
+      {
+        type: 'GOTO',
+        x: s1.dockX,
+        z: s1.dockZ,
+        lookX: s1.lookX,
+        lookZ: s1.lookZ,
+        stationId: 'S1',
+        desc: '空桶回送 → S1 梳棉机落桶位',
+      },
+      {
+        type: 'DROPOFF',
+        stationId: 'S1',
+        cargoType: 'sliver_empty',
+        onDropoffHook: 'RESTORE_CARDING_EMPTY_CAN',
+        label: '空桶回送梳棉机落桶位，恢复连续生产',
+        desc: '精准卸放空桶 · 梳棉机恢复圈条落棉',
+      },
+      {
+        type: 'GOTO',
+        x: b100.standbyX,
+        z: b100.standbyZ,
+        lookX: b100.standbyX,
+        lookZ: 0,
+        stationId: null,
+        desc: '循环完成 · 自动返回待命点候命',
+      },
     ];
 
-    this.logEvent(`${robot.id} 接收指令：${label} (${fromId} → ${toId})`);
-    this.onToast(`⚡ 已指派 ${robot.id} 执行「${label}」`);
-    this.advanceRobotQueue(robot);
+    if (isManualTrigger) {
+      this.logEvent('⚡ 手动触发「梳棉满桶自动转运」：YZ-B100 抱桶智行机器人立即出动');
+      this.onToast('⚡ 梳棉机满桶信号已触发！抱桶智行机器人自动前往搬运');
+    } else {
+      this.logEvent('[MES 满桶联动] S1 梳棉机落桶位已满桶 → 自动派单抱桶智行机器人前往搬运');
+    }
+    this.advanceRobotQueue(b100);
+  }
+
+  /* Robot 2: 背桶智运机器人（背负式·涡流纺/气流纺/粗纱机条桶） */
+  dispatchDorsalCarrierCycle(targetId = 'R2', label = '跨工段背负条桶转运') {
+    const d200 = this.robots.find((r) => r.id === 'YZ-D200');
+    const r1 = this.stations.get('R1');
+    const dst = this.stations.get(targetId);
+    if (!d200 || !r1 || !dst) return;
+
+    this.clearRobotCarriedCargo(d200);
+    d200.queue = [
+      {
+        type: 'GOTO',
+        x: r1.dockX,
+        z: r1.dockZ,
+        lookX: r1.lookX,
+        lookZ: r1.lookZ,
+        stationId: 'R1',
+        desc: '跨工序导航 → R1 条桶缓存区',
+      },
+      {
+        type: 'PICKUP',
+        stationId: 'R1',
+        cargoType: 'dorsal_cans',
+        desc: '背负承载平台托举双桶 · 无需侧向抱夹',
+      },
+      {
+        type: 'GOTO',
+        x: dst.dockX,
+        z: dst.dockZ,
+        lookX: dst.lookX,
+        lookZ: dst.lookZ,
+        stationId: dst.id,
+        desc: `背负重载条桶 → ${dst.id} ${dst.name}`,
+      },
+      {
+        type: 'DROPOFF',
+        stationId: dst.id,
+        cargoType: 'dorsal_cans',
+        label,
+        desc: `工位精准停靠 · 完成 ${dst.name} 条桶装卸`,
+      },
+    ];
+
+    this.logEvent(`${d200.name} 接收派单：${label} (R1 → ${dst.id})`);
+    this.advanceRobotQueue(d200);
+  }
+
+  /* Robot 3: 管纱智送机器人（细纱—络筒满管纱转运 + 空管回送双向流转） */
+  dispatchYarnCopBidirectionalCycle( announceToast = false ) {
+    const g300 = this.robots.find((r) => r.id === 'YZ-G300');
+    const w1 = this.stations.get('W1');
+    const w2 = this.stations.get('W2');
+    const w3 = this.stations.get('W3');
+    if (!g300 || !w1 || !w2 || !w3) return;
+
+    this.clearRobotCarriedCargo(g300);
+    g300.queue = [
+      {
+        type: 'GOTO',
+        x: w1.dockX,
+        z: w1.dockZ,
+        lookX: w1.lookX,
+        lookZ: w1.lookZ,
+        stationId: 'W1',
+        desc: '前往 W1 细纱机落纱位 · 识别满管纱',
+      },
+      {
+        type: 'PICKUP',
+        stationId: 'W1',
+        cargoType: 'yarn_cops_full',
+        desc: '视觉识别数量 · 末端轻柔抓取满管纱',
+      },
+      {
+        type: 'GOTO',
+        x: w2.dockX,
+        z: w2.dockZ,
+        lookX: w2.lookX,
+        lookZ: w2.lookZ,
+        stationId: 'W2',
+        desc: '转运满管纱 → W2 自动络筒机喂纱位',
+      },
+      {
+        type: 'DROPOFF',
+        stationId: 'W2',
+        cargoType: 'yarn_cops_full',
+        label: '满管纱轻柔喂入自动络筒机',
+        desc: '轻柔取放喂料 · 零碰撞护纱线',
+      },
+      {
+        type: 'GOTO',
+        x: w3.dockX,
+        z: w3.dockZ,
+        lookX: w3.lookX,
+        lookZ: w3.lookZ,
+        stationId: 'W3',
+        desc: '顺路前往 W3 空管回收区收集空纱管',
+      },
+      {
+        type: 'PICKUP',
+        stationId: 'W3',
+        cargoType: 'yarn_tubes_empty',
+        duration: 0.80,
+        desc: '智能清点回收络筒空纱管',
+      },
+      {
+        type: 'GOTO',
+        x: w1.dockX,
+        z: w1.dockZ,
+        lookX: w1.lookX,
+        lookZ: w1.lookZ,
+        stationId: 'W1',
+        desc: '空管回送 → W1 细纱机存放位',
+      },
+      {
+        type: 'DROPOFF',
+        stationId: 'W1',
+        cargoType: 'yarn_tubes_empty',
+        label: '空纱管回送细纱机，完成双向流转闭环',
+        desc: '卸放空纱管至细纱机 · 双向流转闭环',
+      },
+    ];
+
+    this.logEvent(`${g300.name} 执行双向流转：细纱满管送络筒 + 空管回收返细纱`);
+    if (announceToast) {
+      this.onToast('⚡ 已指派 管纱智送机器人 执行「满管送喂 + 空管回送」双向流转');
+    }
+    this.advanceRobotQueue(g300);
+  }
+
+  runPresetMission(missionKey) {
+    this.sfx.dispatch();
+    if (missionKey === 'carding' || missionKey === 'sliver') {
+      this.selectRobot('YZ-B100');
+      this.dispatchCardingFullCanCycle(true);
+    } else if (missionKey === 'roving') {
+      this.selectRobot('YZ-D200');
+      this.onToast('⚡ 已指派 背桶智运机器人 执行「缓存区 → 粗纱机 背负转运」');
+      this.dispatchDorsalCarrierCycle('R2', '粗纱条桶跨工段背负转运');
+    } else if (missionKey === 'vortex') {
+      this.selectRobot('YZ-D200');
+      this.onToast('⚡ 已指派 背桶智运机器人 执行「缓存区 → 涡流纺 背负配送」');
+      this.dispatchDorsalCarrierCycle('R3', '涡流纺/气流纺条桶背负配送');
+    } else if (missionKey === 'bobbin') {
+      this.selectRobot('YZ-G300');
+      this.dispatchYarnCopBidirectionalCycle(true);
+    }
   }
 
   commandSelectedRobotToStation(stationId) {
     const st = this.stations.get(stationId);
     if (!st) return;
+
+    // Auto-select matching specialist robot if user clicks a domain station, or use currently selected robot
     const robot = this.getSelectedRobot();
-    this.swarmAuto = false;
     this.sfx.dispatch();
 
-    // Smart Context Dispatch: if clicking a source station, pair with natural downstream target!
-    const smartPairs = {
-      A1: ['A1', 'A2', 'cotton', '原棉入库转运'],
-      A2: ['A1', 'A2', 'cotton', '原料缓存补库'],
-      B1: ['B1', 'B2', 'sliver', '条桶自主抱夹转运'],
-      B2: ['B1', 'B2', 'sliver', '并条机喂入补桶'],
-      B4: ['B4', 'B3', 'trolley', '纱管周转车配送'],
-      B3: ['B4', 'B3', 'trolley', '涡流纺落纱对接'],
-      C1: ['C1', 'C2', 'carton', '成品出库转运'],
-      C2: ['C1', 'C2', 'carton', '月台自动装车'],
-    };
-
-    if (smartPairs[stationId] && !robot.carryingMesh) {
-      const [src, dst, cType, title] = smartPairs[stationId];
-      if (stationId === src) {
-        this.assignTransportJob(robot.id, src, dst, cType, title);
-        return;
-      }
+    if ((stationId === 'S1' || stationId === 'S3') && robot.id === 'YZ-B100') {
+      this.dispatchCardingFullCanCycle(true);
+      return;
     }
 
-    const approachZ = st.z + (st.z < 0 ? 1.05 : -1.05);
     robot.queue = [
       {
         type: 'GOTO',
-        x: st.x,
-        z: approachZ,
-        lookX: st.x,
-        lookZ: st.z,
+        x: st.dockX,
+        z: st.dockZ,
+        lookX: st.lookX,
+        lookZ: st.lookZ,
         stationId,
         desc: `前往工位 ${st.id} ${st.name}`,
       },
     ];
+
     if (robot.carryingMesh) {
       robot.queue.push({
         type: 'DROPOFF',
         stationId,
-        cargoType: robot.cargoType,
-        label: `定点卸料 → ${st.name}`,
-        desc: `卸载物料至 ${st.name}`,
+        cargoType: robot.carryingType || robot.cargoType,
+        onDropoffHook: stationId === 'S1' ? 'RESTORE_CARDING_EMPTY_CAN' : null,
+        label: `定点对接卸放 → ${st.name}`,
+        desc: `定点对接卸放 · ${st.name}`,
       });
     } else {
       robot.queue.push({
         type: 'PICKUP',
         stationId,
-        cargoType: st.cargoType,
-        desc: `具身视觉采样 · ${st.name}`,
+        cargoType: robot.id === 'YZ-D200' ? 'dorsal_cans' : robot.id === 'YZ-G300' ? st.cargoType : st.cargoType,
+        onPickupHook: stationId === 'S1' ? 'TAKE_CARDING_FULL_CAN' : null,
+        desc: `具身感知作业 · ${st.name}`,
       });
     }
 
-    this.logEvent(`手动指派 ${robot.id} → [${st.id} ${st.name}]`);
-    this.onToast(`🎯 ${robot.id} 已锁定目标工位：${st.id} ${st.name}`);
+    this.logEvent(`手动调度 ${robot.name} → [${st.id} ${st.name}]`);
+    this.onToast(`🎯 ${robot.name} 已前往目标工位：${st.id} ${st.name}`);
     this.advanceRobotQueue(robot);
   }
 
   commandSelectedRobotToPoint(wx, wz) {
     if (!this.nav.isWalkableWorld(wx, wz, false)) {
-      this.onToast('⚠️ 该位置为设备安全禁区，请点击通道或工位', true);
+      this.onToast('⚠️ 该区域为纺织机台安全区，请点击车间通道或工位', true);
       return;
     }
     const robot = this.getSelectedRobot();
-    this.swarmAuto = false;
     this.sfx.dispatch();
     this.spawnFloorPulse(wx, wz, 0xff5a26);
 
@@ -1529,11 +2134,11 @@ export class VirtualTextileFactory {
         lookX: wx,
         lookZ: wz,
         stationId: null,
-        desc: `自主巡航至坐标 (${wx.toFixed(1)}, ${wz.toFixed(1)})`,
+        desc: `自主避障行驶至 (${wx.toFixed(1)}, ${wz.toFixed(1)})`,
       },
     ];
-    this.logEvent(`${robot.id} 自主路径规划 → 坐标 (${wx.toFixed(1)}, ${wz.toFixed(1)})`);
-    this.onToast(`🧭 ${robot.id} 正在前往指定场地位置`);
+    this.logEvent(`${robot.name} 自主导航规划 → 坐标 (${wx.toFixed(1)}, ${wz.toFixed(1)})`);
+    this.onToast(`🧭 ${robot.name} 正在自主前往指定位置`);
     this.advanceRobotQueue(robot);
   }
 
@@ -1541,10 +2146,12 @@ export class VirtualTextileFactory {
     if (!robot.queue || robot.queue.length === 0) {
       robot.state = 'IDLE';
       robot.aiStage = 1;
-      robot.statusText = '待命 · 实时环境感知中';
+      robot.statusText =
+        robot.id === 'YZ-B100'
+          ? '待命点候命 · 监听梳棉满桶信号'
+          : '感知待命 · MES 联动在线';
       robot.targetStationId = null;
       robot.rig.scanCone.material.opacity = 0;
-      this.clearRobotPathLine(robot);
       this.emitHudState();
       return;
     }
@@ -1553,38 +2160,39 @@ export class VirtualTextileFactory {
     robot.targetStationId = step.stationId || null;
 
     if (step.type === 'GOTO') {
-      this.planRobotTrajectory(robot, step.x, step.z, false);
+      this.planRobotTrajectory(robot, step.x, step.z);
       robot.state = 'MOVING';
-      robot.aiStage = 3; // 自主决策 / 路径执行
+      robot.aiStage = 3;
       robot.statusText = step.desc;
-      robot.rig.scanCone.material.opacity = 0.07;
+      robot.rig.scanCone.material.opacity = 0.06;
     } else if (step.type === 'PICKUP') {
       robot.state = 'CLAMPING';
-      robot.aiStage = 2; // 逻辑推理 + 视觉对位
+      robot.aiStage = 2;
       robot.statusText = step.desc;
       robot.actionTimer = 0;
-      robot.actionDuration = 1.05;
-      robot.rig.scanCone.material.opacity = 0.22;
+      robot.actionDuration = step.duration || 1.05;
+      robot.rig.scanCone.material.opacity = 0.20;
       this.sfx.clamp();
     } else if (step.type === 'DROPOFF') {
       robot.state = 'UNLOADING';
-      robot.aiStage = 4; // 独立执行闭环
+      robot.aiStage = 4;
       robot.statusText = step.desc;
       robot.actionTimer = 0;
-      robot.actionDuration = 0.95;
-      robot.rig.scanCone.material.opacity = 0.16;
+      robot.actionDuration = step.duration || 0.95;
+      robot.rig.scanCone.material.opacity = 0.14;
       this.sfx.clamp();
     }
     this.emitHudState();
   }
 
-  planRobotTrajectory(robot, tx, tz, isReplan = false) {
+  /* Pure Invisible Spline Path Planning — ZERO floor running lines drawn! */
+  planRobotTrajectory(robot, tx, tz) {
     const sx = robot.rig.root.position.x;
     const sz = robot.rig.root.position.z;
     const waypoints = this.nav.findPath(sx, sz, tx, tz);
 
     if (waypoints.length < 2) {
-      waypoints.push(new THREE.Vector3(tx, 0.04, tz));
+      waypoints.push(new THREE.Vector3(tx, 0.02, tz));
     }
 
     const curve = new THREE.CatmullRomCurve3(waypoints, false, 'catmullrom', 0.22);
@@ -1592,37 +2200,11 @@ export class VirtualTextileFactory {
     robot.curveLength = Math.max(0.01, curve.getLength());
     robot.travelDist = 0;
     robot.curvePoints = curve.getSpacedPoints(Math.max(16, Math.ceil(robot.curveLength * 4)));
-
-    this.drawRobotPathLine(robot, isReplan ? 0xf59e0b : 0xff5a26);
   }
 
-  drawRobotPathLine(robot, hexColor = 0xff5a26) {
-    this.clearRobotPathLine(robot);
-    if (!robot.activeCurve) return;
-    const tubeGeo = new THREE.TubeGeometry(robot.activeCurve, Math.max(20, Math.ceil(robot.curveLength * 5)), 0.055, 8, false);
-    const tubeMat = new THREE.MeshBasicMaterial({
-      color: hexColor,
-      transparent: true,
-      opacity: 0.78,
-    });
-    const mesh = new THREE.Mesh(tubeGeo, tubeMat);
-    this.scene.add(mesh);
-    robot.pathLine = mesh;
-  }
-
-  clearRobotPathLine(robot) {
-    if (robot.pathLine) {
-      this.scene.remove(robot.pathLine);
-      robot.pathLine.geometry.dispose();
-      robot.pathLine.material.dispose();
-      robot.pathLine = null;
-    }
-  }
-
-  /* Interactive Obstacle Drop: Proves Real-Time Embodied AI Re-planning! */
+  /* Dynamic Obstacle Avoidance Test */
   dropDynamicObstacle(customPos = null) {
     if (this.nav.dynamicObstacles.length >= 5) {
-      // Remove oldest obstacle so floor stays clean
       const oldest = this.nav.dynamicObstacles.shift();
       this.scene.remove(oldest.mesh);
     }
@@ -1634,74 +2216,64 @@ export class VirtualTextileFactory {
       ox = customPos.x;
       oz = customPos.z;
     } else {
-      // Place directly ahead of a currently moving robot so user immediately sees AI avoidance!
       const movingRobot = this.robots.find((r) => r.state === 'MOVING' && r.activeCurve) || this.getSelectedRobot();
       if (movingRobot.state === 'MOVING' && movingRobot.activeCurve) {
-        const aheadT = Math.min(0.82, (movingRobot.travelDist + 3.0) / movingRobot.curveLength);
+        const aheadT = Math.min(0.82, (movingRobot.travelDist + 2.8) / movingRobot.curveLength);
         const pt = movingRobot.activeCurve.getPointAt(aheadT);
         ox = pt.x;
         oz = pt.z;
       } else {
-        ox = -1.5 + (Math.random() - 0.5) * 4.0;
-        oz = (Math.random() - 0.5) * 1.8;
+        ox = -4.5 + (Math.random() - 0.5) * 4.0;
+        oz = (Math.random() - 0.5) * 1.6;
       }
     }
 
     if (!this.nav.isWalkableWorld(ox, oz, true)) {
-      ox = -1.6;
+      ox = -4.8;
       oz = 0.0;
     }
 
     const obGroup = new THREE.Group();
     obGroup.position.set(ox, 0, oz);
 
-    // High-visibility safety barrier + temporary material crate
     const crate = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.72, 0.86),
+      new THREE.BoxGeometry(0.84, 0.70, 0.84),
       new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.42, metalness: 0.2 })
     );
-    crate.position.y = 0.36;
+    crate.position.y = 0.35;
     crate.castShadow = true;
     obGroup.add(crate);
 
     const cone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.22, 0.56, 16),
+      new THREE.ConeGeometry(0.21, 0.54, 16),
       new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
     );
-    cone.position.set(0, 0.98, 0);
+    cone.position.set(0, 0.96, 0);
     obGroup.add(cone);
 
-    const warnRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.75, 0.9, 28).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
-    );
-    warnRing.position.y = 0.03;
-    obGroup.add(warnRing);
-
     this.scene.add(obGroup);
-    const obEntry = { id: Date.now(), x: ox, z: oz, radius: 0.65, mesh: obGroup };
+    const obEntry = { id: Date.now(), x: ox, z: oz, radius: 0.62, mesh: obGroup };
     this.nav.dynamicObstacles.push(obEntry);
     this.spawnFloorPulse(ox, oz, 0xffb020);
     this.sfx.alert();
 
-    // Check every moving robot and immediately trigger Embodied AI Re-planning!
     let replannedAny = false;
     for (const r of this.robots) {
       if (r.state === 'MOVING' && r.queue.length > 0 && this.nav.pathIntersectsObstacle(r.curvePoints, obEntry)) {
         const goal = r.queue[0];
-        r.aiStage = 1; // Flash sensing -> replan
-        this.planRobotTrajectory(r, goal.x, goal.z, true);
+        r.aiStage = 1;
+        this.planRobotTrajectory(r, goal.x, goal.z);
         this.replanCount += 1;
         replannedAny = true;
-        this.logEvent(`[VLA 动态避障] ${r.id} 感知临时障碍 → 16ms 自主重规划绕行`, true);
+        this.logEvent(`[动态避障] ${r.name} 实时识别障碍 → 16ms 自主规划绕行路径`, true);
       }
     }
 
     if (replannedAny) {
-      this.onToast('🚧 感知到通道临时障碍！具身引擎已 16ms 实时重规划绕行轨迹', true);
+      this.onToast('🚧 感知到通道障碍物！机器人已无轨自主避障绕行', true);
     } else {
-      this.logEvent(`已在车间投放临时障碍 (${ox.toFixed(1)}, ${oz.toFixed(1)})，AI 环境地图实时更新`, true);
-      this.onToast('🚧 已投放临时障碍物，后续经过的机器人将自动绕行', true);
+      this.logEvent(`已在通道投放临时障碍物 (${ox.toFixed(1)}, ${oz.toFixed(1)})，具身感知实时避让`, true);
+      this.onToast('🚧 已投放临时障碍物，途经机器人将自主避让', true);
     }
     this.emitHudState();
   }
@@ -1711,42 +2283,39 @@ export class VirtualTextileFactory {
       this.scene.remove(ob.mesh);
     }
     this.nav.dynamicObstacles = [];
-    this.onToast('✨ 已清理车间全部临时障碍物');
-    this.logEvent('场地临时障碍已清除，主通道恢复全速通行');
+    this.onToast('✨ 已清除车间全部临时障碍物');
+    this.logEvent('车间通道临时障碍物已清除');
     this.emitHudState();
   }
 
   toggleSwarmAuto(forceVal = null) {
     this.swarmAuto = forceVal !== null ? forceVal : !this.swarmAuto;
     if (this.swarmAuto) {
-      this.onToast('🤖 全场多机协同自动驾驶已开启');
-      this.triggerAutoCycle();
+      this.onToast('🤖 全场多机协同循环作业已开启');
+      this.triggerSecondaryAutoCycles();
     } else {
-      this.onToast('🕹️ 已切换至手动指挥模式：点击任意工位或任务卡即可调度');
+      this.onToast('🕹️ 已切换手动点选调度（梳棉满桶仍支持点击任务测试）');
     }
     this.emitHudState();
     return this.swarmAuto;
   }
 
-  triggerAutoCycle() {
+  triggerSecondaryAutoCycles() {
     if (!this.swarmAuto) return;
-    const c100 = this.robots.find((r) => r.id === 'YZ-C100');
-    const w200 = this.robots.find((r) => r.id === 'YZ-W200');
-    const f300 = this.robots.find((r) => r.id === 'YZ-F300');
+    const d200 = this.robots.find((r) => r.id === 'YZ-D200');
+    const g300 = this.robots.find((r) => r.id === 'YZ-G300');
 
-    if (c100 && c100.state === 'IDLE') {
-      this.assignTransportJob('YZ-C100', 'B1', 'B2', 'sliver', '梳棉→并条 条桶转运');
+    if (d200 && d200.state === 'IDLE') {
+      const nextTarget = d200.cycleToggle % 2 === 0 ? 'R2' : 'R3';
+      d200.cycleToggle += 1;
+      this.dispatchDorsalCarrierCycle(
+        nextTarget,
+        nextTarget === 'R2' ? '粗纱机条桶跨工段背负转运' : '涡流纺工位条桶背负配送'
+      );
     }
-    if (w200 && w200.state === 'IDLE') {
-      this.assignTransportJob('YZ-W200', 'B4', 'B3', 'trolley', '细纱纱管车柔性配送');
-    }
-    if (f300 && f300.state === 'IDLE') {
-      const nextInbound = this.completedTasks % 2 === 0;
-      if (nextInbound) {
-        this.assignTransportJob('YZ-F300', 'A1', 'A2', 'cotton', '原棉托盘入库');
-      } else {
-        this.assignTransportJob('YZ-F300', 'C1', 'C2', 'carton', '成品纱箱装车');
-      }
+
+    if (g300 && g300.state === 'IDLE') {
+      this.dispatchYarnCopBidirectionalCycle(false);
     }
   }
 
@@ -1756,19 +2325,20 @@ export class VirtualTextileFactory {
     const isNarrow = (this.container.clientWidth || 1200) < 680;
     if (mode === 'overview') {
       this.tweenCamera(
-        { x: 0, y: isNarrow ? 27.5 : 30.5, z: isNarrow ? 36.5 : 40.5 },
-        { x: 0, y: 0.2, z: 0.4 }
+        { x: 0, y: isNarrow ? 27.5 : 30.0, z: isNarrow ? 36.8 : 40.0 },
+        { x: 0, y: 0.2, z: 0.2 }
       );
     } else if (mode === 'workshop') {
-      this.tweenCamera({ x: -8.5, y: 7.2, z: 9.8 }, { x: -1.0, y: 1.0, z: -2.2 });
+      // Close-up onto Carding -> Drawing Sliver Can Transfer!
+      this.tweenCamera({ x: -11.0, y: 7.4, z: 7.8 }, { x: -11.2, y: 0.9, z: -4.2 });
     } else if (mode === 'top') {
-      this.tweenCamera({ x: 0, y: 31.5, z: 2.2 }, { x: 0, y: 0, z: 0 });
+      this.tweenCamera({ x: 0, y: 31.8, z: 2.0 }, { x: 0, y: 0, z: 0 });
     } else if (mode === 'chase') {
       const sel = this.getSelectedRobot();
       if (sel) {
         const rp = sel.rig.root.position;
         this.lastChasePos = rp.clone();
-        this.tweenCamera({ x: rp.x - 5.5, y: 6.8, z: rp.z + 8.0 }, { x: rp.x, y: 0.9, z: rp.z });
+        this.tweenCamera({ x: rp.x - 5.2, y: 6.6, z: rp.z + 7.8 }, { x: rp.x, y: 0.9, z: rp.z });
       }
     }
     this.emitHudState();
@@ -1799,8 +2369,8 @@ export class VirtualTextileFactory {
 
   tweenCamera(pos, target) {
     if (window.gsap) {
-      window.gsap.to(this.camera.position, { x: pos.x, y: pos.y, z: pos.z, duration: 0.95, ease: 'power3.out' });
-      window.gsap.to(this.controls.target, { x: target.x, y: target.y, z: target.z, duration: 0.95, ease: 'power3.out' });
+      window.gsap.to(this.camera.position, { x: pos.x, y: pos.y, z: pos.z, duration: 0.92, ease: 'power3.out' });
+      window.gsap.to(this.controls.target, { x: target.x, y: target.y, z: target.z, duration: 0.92, ease: 'power3.out' });
     } else {
       this.camera.position.set(pos.x, pos.y, pos.z);
       this.controls.target.set(target.x, target.y, target.z);
@@ -1808,17 +2378,17 @@ export class VirtualTextileFactory {
   }
 
   spawnFloorPulse(x, z, colorHex) {
-    const geo = new THREE.RingGeometry(0.18, 0.32, 28);
+    const geo = new THREE.RingGeometry(0.18, 0.30, 28);
     geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(geo, mat);
-    ring.position.set(x, 0.04, z);
+    ring.position.set(x, 0.035, z);
     this.scene.add(ring);
     this.pulseRings.push({ mesh: ring, age: 0 });
   }
 
   /* ==========================================================================
-     POINTER INTERACTION & RAYCASTING
+     POINTER INTERACTION & RAYCASTING (Zero Floor Drag Lines)
      ========================================================================== */
   bindEvents() {
     const dom = this.renderer.domElement;
@@ -1834,15 +2404,13 @@ export class VirtualTextileFactory {
       for (const st of this.spatialLabels) {
         const dx = Math.abs(localX - st.screenX);
         const dy = localY - st.screenY;
-        // Pin is anchored at bottom-center via translate(-50%, -100%), approx 104x26px
-        if (dx <= 54 && dy >= -28 && dy <= 4) {
+        if (dx <= 56 && dy >= -28 && dy <= 4) {
           return st.id;
         }
       }
       return null;
     };
 
-    // 1. Capture-phase pointerdown: if user presses directly on a 3D Robot, initiate Direct Robot Drag-to-Command!
     dom.addEventListener(
       'pointerdown',
       (e) => {
@@ -1857,7 +2425,7 @@ export class VirtualTextileFactory {
         if (robotHits.length > 0) {
           const rid = robotHits[0].object.userData.robotId;
           if (rid) {
-            e.stopImmediatePropagation(); // Prevent OrbitControls from orbiting while dragging this robot!
+            e.stopImmediatePropagation();
             try {
               dom.setPointerCapture(e.pointerId);
             } catch (_) {}
@@ -1872,7 +2440,6 @@ export class VirtualTextileFactory {
       { capture: true }
     );
 
-    // 2. Pointermove: instant tactical line when dragging a robot; rAF-throttled hover when idle; ZERO work during camera orbit drag!
     dom.addEventListener('pointermove', (e) => {
       if (this.draggingRobot) {
         const { localX, localY } = updateNdc(e.clientX, e.clientY);
@@ -1908,14 +2475,8 @@ export class VirtualTextileFactory {
         this.dragSnapStationId = snappedId;
         this.dragFloorTarget = { x: targetX, z: targetZ };
 
-        const rp = this.draggingRobot.rig.root.position;
-        const posAttr = this.dragCommandLine.geometry.attributes.position;
-        posAttr.setXYZ(0, rp.x, 0.32, rp.z);
-        posAttr.setXYZ(1, targetX, 0.32, targetZ);
-        posAttr.needsUpdate = true;
-        this.dragCommandLine.visible = true;
-
-        this.dragTargetReticle.position.set(targetX, 0.05, targetZ);
+        // Show target station reticle ONLY — strictly NO floor trajectory line!
+        this.dragTargetReticle.position.set(targetX, 0.04, targetZ);
         this.dragTargetReticle.visible = true;
 
         for (const st of this.spatialLabels) {
@@ -1943,7 +2504,7 @@ export class VirtualTextileFactory {
           const st = this.stations.get(pinId);
           this.hoverRing.position.set(st.x, 0.035, st.z);
           this.hoverRing.material.color.setHex(0xff5a26);
-          this.hoverRing.material.opacity = 0.75;
+          this.hoverRing.material.opacity = 0.72;
           this.container.classList.add('cursor-pointer');
           return;
         }
@@ -1964,7 +2525,7 @@ export class VirtualTextileFactory {
           const ok = this.nav.isWalkableWorld(pt.x, pt.z, false);
           this.hoverRing.position.set(pt.x, 0.035, pt.z);
           this.hoverRing.material.color.setHex(this.obstaclePlacementMode ? 0xf59e0b : ok ? 0x5b93f5 : 0xef4444);
-          this.hoverRing.material.opacity = 0.55;
+          this.hoverRing.material.opacity = 0.48;
           this.container.classList.toggle('cursor-pointer', false);
         } else {
           this.hoverRing.material.opacity = 0.0;
@@ -1978,7 +2539,6 @@ export class VirtualTextileFactory {
       for (const st of this.spatialLabels) st.pinEl.classList.remove('is-hover');
     });
 
-    // 3. Pointerup: finish Robot Drag-to-Dispatch OR execute stationary click!
     dom.addEventListener('pointerup', (e) => {
       const moved = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
 
@@ -1989,7 +2549,6 @@ export class VirtualTextileFactory {
         this.draggingRobot = null;
         this.dragSnapStationId = null;
         this.dragFloorTarget = null;
-        this.dragCommandLine.visible = false;
         this.dragTargetReticle.visible = false;
         this.container.classList.remove('is-dragging');
         for (const st of this.spatialLabels) st.pinEl.classList.remove('is-hover');
@@ -2004,16 +2563,15 @@ export class VirtualTextileFactory {
             this.commandSelectedRobotToPoint(floorPt.x, floorPt.z);
           }
         } else {
-          this.onToast(`🤖 已选中 ${draggedBot.id}：可直接按住它拖向目标工位，或点击工位指派`);
+          this.onToast(`🤖 已选中「${draggedBot.name}」：可点击工位或按住拖向目标点位`);
         }
         return;
       }
 
-      if (moved > 6) return; // Was a smooth 3D camera drag — do not trigger floor click!
+      if (moved > 6) return;
 
       const { localX, localY } = updateNdc(e.clientX, e.clientY);
 
-      // Check 2D Station Pin click first
       const pinId = hitStationPin2D(localX, localY);
       if (pinId && !this.obstaclePlacementMode) {
         this.commandSelectedRobotToStation(pinId);
@@ -2022,7 +2580,6 @@ export class VirtualTextileFactory {
 
       this.raycaster.setFromCamera(this.pointer, this.camera);
 
-      // Check 3D Station Pad click
       const pads = Array.from(this.stations.values()).map((s) => s.pad);
       const padHits = this.raycaster.intersectObjects(pads, false);
       if (padHits.length > 0 && !this.obstaclePlacementMode) {
@@ -2033,7 +2590,6 @@ export class VirtualTextileFactory {
         }
       }
 
-      // Check 3D Floor click
       const floorHits = this.raycaster.intersectObject(this.floorMesh);
       if (floorHits.length > 0) {
         const pt = floorHits[0].point;
@@ -2047,7 +2603,6 @@ export class VirtualTextileFactory {
       }
     });
 
-    // 4. Smart Wheel Zoom: Pinch-to-zoom / Cmd+Wheel / Theater mode zooms 3D; plain scroll scrolls webpage smoothly!
     dom.addEventListener(
       'wheel',
       (e) => {
@@ -2078,13 +2633,14 @@ export class VirtualTextileFactory {
   }
 
   /* ==========================================================================
-     FRAME LOOP (60FPS ZERO-REACT-STATE ANIMATION)
+     60FPS FRAME LOOP: LIVE CARDING FILLING + ROBOT KINEMATICS
      ========================================================================== */
   animate() {
     requestAnimationFrame(() => this.animate());
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
 
+    this.updateCardingSimulation(dt, elapsed);
     this.updateRobots(dt, elapsed);
     this.updatePulseRings(dt);
 
@@ -2104,13 +2660,12 @@ export class VirtualTextileFactory {
       }
     }
 
-    // Keep pan target within reasonable factory bounds so user never loses the stage
     this.controls.target.x = Math.max(-16.5, Math.min(16.5, this.controls.target.x));
     this.controls.target.y = Math.max(-0.5, Math.min(3.0, this.controls.target.y));
     this.controls.target.z = Math.max(-10.5, Math.min(10.5, this.controls.target.z));
 
     if (this.dragTargetReticle && this.dragTargetReticle.visible) {
-      this.dragTargetReticle.scale.setScalar(1 + Math.sin(elapsed * 7.0) * 0.12);
+      this.dragTargetReticle.scale.setScalar(1 + Math.sin(elapsed * 7.0) * 0.10);
     }
 
     this.controls.update();
@@ -2123,12 +2678,73 @@ export class VirtualTextileFactory {
     }
   }
 
+  /* Live Carding Machine Sliver-Can Filling & Auto-Dispatch Trigger */
+  updateCardingSimulation(dt, elapsed) {
+    const cu = this.cardingUnit;
+    if (!cu.coilerDisc) return;
+
+    const s1 = this.stations.get('S1');
+
+    if (cu.state === 'FILLING') {
+      cu.coilerDisc.rotation.y = elapsed * 5.2;
+      cu.sliverStrand.visible = true;
+      cu.activeCanGroup.visible = true;
+
+      cu.fillProgress = Math.min(1.0, cu.fillProgress + cu.fillRate * dt);
+      // Rise coiled cotton sliver inside the sliver can from y=0.35 up to y=1.05!
+      const riseY = 0.34 + cu.fillProgress * 0.70;
+      cu.cottonRisingMesh.visible = true;
+      cu.cottonTopCoil.visible = true;
+      cu.cottonRisingMesh.position.y = riseY;
+      cu.cottonTopCoil.position.y = riseY + 0.045;
+      cu.cottonTopCoil.rotation.z = elapsed * 2.5;
+      cu.towerLightMat.color.setHex(0x5b93f5);
+
+      const pct = Math.round(cu.fillProgress * 100);
+      if (s1 && pct !== cu.lastPinPct) {
+        cu.lastPinPct = pct;
+        s1.fullSpan.textContent = `梳棉落桶位 · ${pct}%`;
+        s1.shortSpan.textContent = `梳棉${pct}%`;
+      }
+
+      if (cu.fillProgress >= 1.0) {
+        cu.state = 'FULL_CALLING';
+        cu.sliverStrand.visible = false;
+        this.spawnFloorPulse(-13.8, -4.85, 0xff5a26);
+        if (s1) {
+          s1.fullSpan.textContent = '梳棉落桶位 · 满桶!';
+          s1.shortSpan.textContent = '满桶!';
+        }
+      }
+    } else if (cu.state === 'FULL_CALLING') {
+      // Blink signal tower in bright Signal Orange & auto-dispatch 抱桶智行机器人 as soon as available!
+      const blink = Math.sin(elapsed * 10.0) > 0;
+      cu.towerLightMat.color.setHex(blink ? 0xff5a26 : 0x7c2d12);
+
+      const b100 = this.robots.find((r) => r.id === 'YZ-B100');
+      if (b100 && b100.state === 'IDLE' && this.swarmAuto) {
+        this.dispatchCardingFullCanCycle(false);
+      }
+    } else if (cu.state === 'IN_TRANSIT') {
+      const blink = Math.sin(elapsed * 8.0) > 0;
+      cu.towerLightMat.color.setHex(blink ? 0xff5a26 : 0xf59e0b);
+    } else if (cu.state === 'WAITING_EMPTY') {
+      cu.sliverStrand.visible = false;
+      cu.activeCanGroup.visible = false;
+      cu.towerLightMat.color.setHex(0xf59e0b);
+      if (s1 && cu.lastPinPct !== -2) {
+        cu.lastPinPct = -2;
+        s1.fullSpan.textContent = '梳棉落桶位 · 待空桶';
+        s1.shortSpan.textContent = '待空桶';
+      }
+    }
+  }
+
   updateRobots(dt, elapsed) {
     let hudDirty = false;
 
     for (const r of this.robots) {
-      // Spin LiDAR puck & pulse status halo
-      if (r.rig.lidarPuck) r.rig.lidarPuck.rotation.y = elapsed * 8.5;
+      if (r.rig.lidarPuck) r.rig.lidarPuck.rotation.y = elapsed * 8.2;
       if (r.id === this.selectedRobotId) {
         r.halo.scale.setScalar(1 + Math.sin(elapsed * 4.2) * 0.05);
       }
@@ -2139,7 +2755,6 @@ export class VirtualTextileFactory {
         const pos = r.activeCurve.getPointAt(u);
         r.rig.root.position.set(pos.x, 0, pos.z);
 
-        // Smooth heading tangent alignment
         const lookU = Math.min(1, u + 0.04);
         const tangent = r.activeCurve.getTangentAt(lookU);
         if (tangent.lengthSq() > 0.0001) {
@@ -2159,23 +2774,28 @@ export class VirtualTextileFactory {
               r.rig.root.rotation.y = Math.atan2(dx, dz);
             }
           }
-          this.clearRobotPathLine(r);
           this.advanceRobotQueue(r);
           hudDirty = true;
         }
       } else if (r.state === 'CLAMPING') {
         r.actionTimer += dt;
         const p = Math.min(1, r.actionTimer / r.actionDuration);
-        // Close gripper first half, lift second half
         const openRatio = Math.max(0, 1 - p * 2.0);
-        const liftH = p > 0.5 ? (p - 0.5) * 2.0 * 0.22 : 0;
+        const liftH = p > 0.5 ? (p - 0.5) * 2.0 * 0.20 : 0;
         r.rig.setGrip(openRatio, liftH);
 
-        if (p >= 0.55 && !r.carryingMesh) {
+        if (p >= 0.52 && !r.carryingMesh) {
           const step = r.queue[0];
-          r.carryingMesh = this.createCargoByType(step.cargoType || r.cargoType);
-          r.carryingMesh.scale.setScalar(0.88);
+          const cType = step.cargoType || r.cargoType;
+          r.carryingMesh = this.createCargoByType(cType);
+          r.carryingType = cType;
+          r.carryingMesh.scale.setScalar(0.90);
           r.rig.cargoMount.add(r.carryingMesh);
+
+          if (step.onPickupHook === 'TAKE_CARDING_FULL_CAN') {
+            this.cardingUnit.activeCanGroup.visible = false;
+            this.cardingUnit.state = 'WAITING_EMPTY';
+          }
         }
 
         if (p >= 1) {
@@ -2186,26 +2806,35 @@ export class VirtualTextileFactory {
       } else if (r.state === 'UNLOADING') {
         r.actionTimer += dt;
         const p = Math.min(1, r.actionTimer / r.actionDuration);
-        const liftH = p < 0.5 ? (1 - p * 2.0) * 0.22 : 0;
+        const liftH = p < 0.5 ? (1 - p * 2.0) * 0.20 : 0;
         const openRatio = p >= 0.5 ? (p - 0.5) * 2.0 * 0.85 : 0;
         r.rig.setGrip(openRatio, liftH);
 
-        if (p >= 0.55 && r.carryingMesh) {
+        if (p >= 0.52 && r.carryingMesh) {
+          const step = r.queue[0];
           r.rig.cargoMount.remove(r.carryingMesh);
           r.carryingMesh = null;
+          r.carryingType = null;
           this.completedTasks += 1;
           this.sfx.complete();
+
+          if (step && step.onDropoffHook === 'RESTORE_CARDING_EMPTY_CAN') {
+            this.cardingUnit.fillProgress = 0.06;
+            this.cardingUnit.lastPinPct = -1;
+            this.cardingUnit.activeCanGroup.visible = true;
+            this.cardingUnit.state = 'FILLING';
+          }
         }
 
         if (p >= 1) {
           const doneStep = r.queue.shift();
           if (doneStep && doneStep.label) {
-            this.logEvent(`✓ ${r.id} 完成「${doneStep.label}」，MES 已同步产量流转`);
+            this.logEvent(`✓ ${r.name} 完成「${doneStep.label}」`);
           }
           this.advanceRobotQueue(r);
           hudDirty = true;
-          if (this.swarmAuto) {
-            setTimeout(() => this.triggerAutoCycle(), 450);
+          if (this.swarmAuto && r.queue.length === 0 && r.id !== 'YZ-B100') {
+            setTimeout(() => this.triggerSecondaryAutoCycles(), 500);
           }
         }
       }
@@ -2227,8 +2856,8 @@ export class VirtualTextileFactory {
         item.mesh.material.dispose();
         this.pulseRings.splice(i, 1);
       } else {
-        item.mesh.scale.setScalar(1 + t * 2.8);
-        item.mesh.material.opacity = (1 - t) * 0.85;
+        item.mesh.scale.setScalar(1 + t * 2.6);
+        item.mesh.material.opacity = (1 - t) * 0.82;
       }
     }
   }
@@ -2240,6 +2869,7 @@ export class VirtualTextileFactory {
 
     const sel = this.getSelectedRobot();
     const activeTarget = sel ? sel.targetStationId : null;
+    const cardingFullAlert = this.cardingUnit.state === 'FULL_CALLING';
 
     for (const st of this.spatialLabels) {
       const proj = st.worldAnchor.clone().project(this.camera);
@@ -2255,7 +2885,7 @@ export class VirtualTextileFactory {
       st.screenY = y;
       st.pinEl.style.opacity = '1';
       st.pinEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      st.pinEl.classList.toggle('is-target', st.id === activeTarget);
+      st.pinEl.classList.toggle('is-target', st.id === activeTarget || (st.id === 'S1' && cardingFullAlert));
     }
   }
 

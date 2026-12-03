@@ -8,11 +8,11 @@
 
   <!-- Domestic High-Speed CDN Preconnect & Parallel ES Module Preload (Collapses 4-RTT Waterfall into 1 Burst!) -->
   <link rel="preconnect" href="https://registry.npmmirror.com" crossorigin />
-  <link rel="stylesheet" href="./styles/main.css?v=9" />
+  <link rel="stylesheet" href="./styles/main.css?v=10" />
   <link rel="modulepreload" href="https://registry.npmmirror.com/three/0.160.0/files/build/three.module.min.js" crossorigin />
   <link rel="modulepreload" href="https://registry.npmmirror.com/three/0.160.0/files/examples/jsm/controls/OrbitControls.js" crossorigin />
-  <link rel="modulepreload" href="./js/app.js?v=9" />
-  <link rel="modulepreload" href="./js/factory3d.js?v=9" />
+  <link rel="modulepreload" href="./js/app.js?v=10" />
+  <link rel="modulepreload" href="./js/factory3d.js?v=10" />
 
   <script type="importmap">
     {
@@ -214,21 +214,21 @@
           <div class="twin-hud-bottom">
             <div class="mission-dock" role="group" aria-label="一键搬运任务">
               <span class="dock-label">一键指派任务</span>
-              <button type="button" class="mission-btn" data-mission="inbound">
-                <span class="m-tag">A1→A2</span>
-                <span>原棉卸货入库</span>
+              <button type="button" class="mission-btn" data-mission="carding">
+                <span class="m-tag">S1→S3</span>
+                <span>梳棉满桶自动转运</span>
               </button>
-              <button type="button" class="mission-btn" data-mission="sliver">
-                <span class="m-tag">B1→B2</span>
-                <span>梳棉→并条 条桶转运</span>
+              <button type="button" class="mission-btn" data-mission="roving">
+                <span class="m-tag">R1→R2</span>
+                <span>粗纱跨工段背桶</span>
+              </button>
+              <button type="button" class="mission-btn" data-mission="vortex">
+                <span class="m-tag">R1→R3</span>
+                <span>涡流纺重载背桶</span>
               </button>
               <button type="button" class="mission-btn" data-mission="bobbin">
-                <span class="m-tag">B4→B3</span>
-                <span>细纱纱管车配送</span>
-              </button>
-              <button type="button" class="mission-btn" data-mission="outbound">
-                <span class="m-tag">C1→C2</span>
-                <span>成品出库自动装车</span>
+                <span class="m-tag">W1⇄W2</span>
+                <span>细纱络筒管纱流转</span>
               </button>
             </div>
 
@@ -411,71 +411,164 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 03: "ONE BRAIN, MULTI-FORM" REAL FACTORY VIDEOS (Slides 9, 10)
+         SECTION 03: "ONE BRAIN, MULTI-FORM" 3 CORE ROBOTS & FACTORY VIDEOS
          ====================================================================== -->
     <section id="multi-form" class="page-section">
       <div class="container">
         <div class="reveal-up">
           <div class="eyebrow">
             <span class="eyebrow-dot"></span>
-            <span>02 // ONE BRAIN, MULTI-FORM · 车间真机实拍矩阵</span>
+            <span>02 // ONE BRAIN, MULTI-FORM · 三大主力机型与车间实拍</span>
           </div>
-          <h2 class="section-heading">一脑多形：一套智能中枢驱动全场景机器人本体</h2>
+          <h2 class="section-heading">一脑多形：三大具身机器人打通前纺至后纺全工序</h2>
           <p class="section-sub">
-            通过统一的“具身智能中枢”适配立柱条桶车、潜伏双翼 AMR、Ⅲ类无人平衡重叉车与重型码垛臂，统一多场景数采与大模型训练，实现行业最低 BOM 成本与最快泛化落地。
+            通过统一的“具身智能中枢”驱动抱桶智行机器人、背桶智运机器人与管纱智送机器人，覆盖梳棉、并条、粗纱、涡流纺/气流纺、环锭细纱到自动络筒的完整流转闭环。
           </p>
         </div>
 
+        <!-- Three Core Robots Verbatim Scenario & Operation Mode Cards -->
+        <div class="core-robots-matrix reveal-up">
+          <!-- 1. 抱桶智行机器人 -->
+          <article class="spotlight-card core-robot-card">
+            <div class="core-robot-head">
+              <span class="core-robot-num">01 // CLAMPING</span>
+              <span class="core-robot-subtag">抱夹式·梳棉条桶</span>
+            </div>
+            <h3 class="core-robot-title">抱桶智行机器人</h3>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">工作场景</div>
+              <p class="core-spec-scene">
+                部署于梳棉工序，对接梳棉机落桶位、条桶暂存区与并条机喂入位。满桶后替代人工转运，解决条桶体积大、搬运易碰撞、棉条拖拽变形的痛点，适配前纺连续生产。
+              </p>
+            </div>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">运行方式</div>
+              <ul class="core-ops-list">
+                <li><strong>自主感知：</strong>视觉+力觉识别条桶位置与桶身姿态，自主规划路径，动态避让人员、设备与障碍物；</li>
+                <li><strong>抱夹作业：</strong>机械臂环抱桶身，力控调节夹持力度，抱起离地转运，不拖拽、不挤压棉条；</li>
+                <li><strong>定点对接：</strong>满桶送至并条机喂入位，空桶回送梳棉机落桶位，完成卸放；</li>
+                <li><strong>循环作业：</strong>任务完成自动返回待命点，支持多机协同，与车间MES系统联动接单。</li>
+              </ul>
+            </div>
+
+            <button type="button" class="btn-ghost core-sim-trigger" data-sim-mission="carding">
+              <span>↑ 在上方 3D 场地演示梳棉满桶自动转运</span>
+            </button>
+          </article>
+
+          <!-- 2. 背桶智运机器人 -->
+          <article class="spotlight-card core-robot-card">
+            <div class="core-robot-head">
+              <span class="core-robot-num">02 // DORSAL CARRIER</span>
+              <span class="core-robot-subtag">背负式·涡流纺/气流纺/粗纱机条桶</span>
+            </div>
+            <h3 class="core-robot-title">背桶智运机器人</h3>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">工作场景</div>
+              <p class="core-spec-scene">
+                用于涡流纺、气流纺、粗纱机工段，负责粗纱条桶与纺纱条桶在设备与缓存区之间的转运，适合工位间距长、需跨工段运输的车间。
+              </p>
+            </div>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">运行方式</div>
+              <ul class="core-ops-list">
+                <li><strong>自主导航：</strong>具身感知系统在车间通道自主行驶，识别地面标识与动态障碍，实现跨工序通行；</li>
+                <li><strong>背负承载：</strong>承载平台托举条桶，无需侧向抱夹，稳定承载重载；按配置一次背负单只或多只；</li>
+                <li><strong>工位对接：</strong>到达粗纱机、涡流纺工位后精准停靠，完成条桶装卸；</li>
+                <li><strong>任务调度：</strong>接收派单，往返设备与缓存区，自动回充，保障条桶连续流转。</li>
+              </ul>
+            </div>
+
+            <button type="button" class="btn-ghost core-sim-trigger" data-sim-mission="roving">
+              <span>↑ 在上方 3D 场地演示跨工段背负转运</span>
+            </button>
+          </article>
+
+          <!-- 3. 管纱智送机器人 -->
+          <article class="spotlight-card core-robot-card">
+            <div class="core-robot-head">
+              <span class="core-robot-num">03 // BOBBIN SHUTTLE</span>
+              <span class="core-robot-subtag">环锭细纱机、自动络筒机·管纱搬运</span>
+            </div>
+            <h3 class="core-robot-title">管纱智送机器人</h3>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">工作场景</div>
+              <p class="core-spec-scene">
+                部署于细纱—络筒衔接工位，对接细纱机落纱位、络筒机喂纱位与空管回收区，替代人工完成管纱转运与空管回送，打通细纱到络筒的流转环节。
+              </p>
+            </div>
+
+            <div class="core-spec-block">
+              <div class="core-spec-label">运行方式</div>
+              <ul class="core-ops-list">
+                <li><strong>智能识别：</strong>视觉识别细纱机落下的管纱与络筒机空管，判断摆放位置与数量；</li>
+                <li><strong>抓取转运：</strong>末端轻柔取放，避免碰撞损伤纱线，将满管纱送至络筒机喂料位；</li>
+                <li><strong>空管回送：</strong>同步回收空纱管，送回细纱机存放位，实现双向流转；</li>
+                <li><strong>协同运行：</strong>自主避障，按生产节拍循环作业，与细纱机、络筒机信号联动。</li>
+              </ul>
+            </div>
+
+            <button type="button" class="btn-ghost core-sim-trigger" data-sim-mission="bobbin">
+              <span>↑ 在上方 3D 场地演示管纱双向流转</span>
+            </button>
+          </article>
+        </div>
+
         <div class="fleet-showcase-grid reveal-up">
-          <div class="robot-selector-column" role="tablist" aria-label="真机形态切换">
+          <div class="robot-selector-column" role="tablist" aria-label="真机实拍切换">
             <button type="button" class="robot-tab-card is-active" data-robot-gallery-idx="0">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-sliver-mast-clean.webp" alt="立柱式具身条桶搬运机器人" loading="lazy" decoding="async" />
+                <img src="./assets/images/robot-sliver-mast-clean.webp" alt="抱桶智行机器人" loading="lazy" decoding="async" />
               </div>
               <div>
-                <div class="robot-tab-tag">YZ-C100 · 核心爆款</div>
-                <div class="robot-tab-name">立柱式具身条桶搬运机器人</div>
-                <div class="robot-tab-scene">梳棉/并条 非标条桶视觉识别与斜坡上下桶</div>
+                <div class="robot-tab-tag">01 · 抱夹式·梳棉条桶</div>
+                <div class="robot-tab-name">抱桶智行机器人</div>
+                <div class="robot-tab-scene">梳棉机落桶位 ⇄ 并条机喂入位 离地环抱转运</div>
               </div>
             </button>
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="1">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-sliver-omni-clean.webp" alt="四轮全向跨车间条桶转运车" loading="lazy" decoding="async" />
+                <img src="./assets/images/robot-sliver-omni-clean.webp" alt="背桶智运机器人" loading="lazy" decoding="async" />
               </div>
               <div>
-                <div class="robot-tab-tag">YZ-S150 · 高速转运</div>
-                <div class="robot-tab-name">四轮全向跨车间条桶转运车</div>
-                <div class="robot-tab-scene">前纺至后纺跨车间长距离自主巡航</div>
+                <div class="robot-tab-tag">02 · 背负式·涡流纺/气流纺/粗纱机</div>
+                <div class="robot-tab-name">背桶智运机器人</div>
+                <div class="robot-tab-scene">设备与缓存区跨工段长距离背负承载流转</div>
               </div>
             </button>
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="2">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-wing-amr-clean.webp" alt="超薄底盘双翼潜伏抱夹机器人" loading="lazy" decoding="async" />
+                <img src="./assets/images/robot-wing-amr-clean.webp" alt="管纱智送机器人" loading="lazy" decoding="async" />
               </div>
               <div>
-                <div class="robot-tab-tag">YZ-W200 · 人机共融</div>
-                <div class="robot-tab-name">超薄底盘双翼潜伏抱夹机器人</div>
-                <div class="robot-tab-scene">细纱/涡流纺 人车混行动态避障与柔性抱夹</div>
+                <div class="robot-tab-tag">03 · 环锭细纱机、自动络筒机</div>
+                <div class="robot-tab-name">管纱智送机器人</div>
+                <div class="robot-tab-scene">满管纱送喂与空纱管回收双向协同作业</div>
               </div>
             </button>
 
             <button type="button" class="robot-tab-card" data-robot-gallery-idx="3">
               <div class="robot-thumb-wrap">
-                <img src="./assets/images/robot-forklift-clean.webp" alt="Ⅲ类无人平衡重叉车与重型码垛矩阵" loading="lazy" decoding="async" />
+                <img src="./assets/images/robot-forklift-clean.webp" alt="智能仓储与自动码垛扩展" loading="lazy" decoding="async" />
               </div>
               <div>
-                <div class="robot-tab-tag">YZ-F300 / M600 · 重载仓储</div>
-                <div class="robot-tab-name">Ⅲ类无人平衡重叉车与码垛矩阵</div>
-                <div class="robot-tab-scene">原料卸货入库、成品高速码垛与装车出库</div>
+                <div class="robot-tab-tag">04 · 同源具身大脑扩展</div>
+                <div class="robot-tab-name">智能仓储与高速码垛矩阵</div>
+                <div class="robot-tab-scene">原料入库、成包高速码垛与装车出库延伸场景</div>
               </div>
             </button>
           </div>
 
           <div class="robot-stage-panel">
             <div class="video-viewport">
-              <span id="showcase-video-badge" class="video-live-badge">● 车间实拍 · 梳棉条桶视觉对位抱夹</span>
+              <span id="showcase-video-badge" class="video-live-badge">● 车间实拍 · 抱桶智行机器人离地环抱作业</span>
               <video
                 id="showcase-video"
                 data-initial-src="./assets/videos/demo-1.mp4"
@@ -493,7 +586,7 @@
 
             <div class="robot-spec-footer">
               <div id="showcase-specs" class="spec-pills"></div>
-              <button type="button" id="showcase-try-in-3d" class="btn-ghost" data-sim-mission="sliver">
+              <button type="button" id="showcase-try-in-3d" class="btn-ghost" data-sim-mission="carding">
                 <span>↑ 在上方 3D 场地中调度同款机型</span>
               </button>
             </div>
@@ -886,6 +979,6 @@
 
   <script defer src="https://registry.npmmirror.com/gsap/3.12.5/files/dist/gsap.min.js" onerror="this.src='./assets/vendor/gsap.min.js'"></script>
   <script defer src="https://registry.npmmirror.com/gsap/3.12.5/files/dist/ScrollTrigger.min.js" onerror="this.src='./assets/vendor/ScrollTrigger.min.js'"></script>
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>
